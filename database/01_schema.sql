@@ -1,0 +1,11 @@
+SET NAMES utf8mb4;
+
+DROP TABLE IF EXISTS ecoles;
+
+
+CREATE TABLE ecoles (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL UNIQUE,
+    ville VARCHAR(100) NOT NULL,
+    logo VARCHAR(255) NULL DEFAULT 'img/ecoles/default-polytech.png'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
