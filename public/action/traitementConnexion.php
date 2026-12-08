@@ -4,7 +4,8 @@
     $password = trim($_POST['password'] ?? "");
 
     if ($num_etudiant === "" || $password === "") {
-        header('Location: inscription.html?erreur=champs');
+        header('Location: ../connexion.php?erreur=champs');
+        echo "Champs manquants. Veuillez remplir tous les champs.";
         exit;
     }
 
@@ -25,7 +26,7 @@
     $numEtudiantSql = mysqli_real_escape_string($bdd, $num_etudiant);
     $passwordSql = mysqli_real_escape_string($bdd, $password);
 
-    $query = "SELECT * FROM utilisateurs WHERE numero_etudiant='$numEtudiantSql' AND password='$passwordSql'";
+    $query = "SELECT * FROM utilisateurs WHERE numero_etudiant= '$numEtudiantSql' AND password='$passwordSql'";
 
     $result = mysqli_query($bdd,$query);
 
@@ -33,16 +34,13 @@
         die("Erreur SQL : " . htmlspecialchars(mysqli_error($bdd), ENT_QUOTES, "UTF-8"));
     }
     if(mysqli_num_rows($result) > 0){
-        
         $user = mysqli_fetch_assoc($result);
-        $_SESSION['num_etudiant'] = $user['numero_etudiant'];
+        $_SESSION['numero_etudiant'] = $user['numero_etudiant'];
         $_SESSION['role'] = $user['role'];
-        header('Location: accueil.php');
-        exit;
+        header('Location: ../accueil.php');
+        exit;  
     } else {
-        header('Location: inscription.html?erreur=identifiants');
+        header('Location: ../connexion.php?erreur=identifiants');
         exit;   
     }
-
-
 ?>

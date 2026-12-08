@@ -15,7 +15,7 @@
 <div class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
     <form class="card w-100 p-4 p-sm-5"
           style="max-width: 550px;"
-          action="traitementInscription.php"
+          action="action/traitementInscription.php"
           method="POST"
           onsubmit="
               if (document.getElementById('password').value !== document.getElementById('confirm').value) {
@@ -198,7 +198,52 @@
     </form>
 </div>
 
+<?php if (isset($_GET['erreur'])): ?>
+    <!-- 2. Structure de la popup centrée -->
+    <div class="modal fade" id="popupErreur" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-fond text-prune border-0 rounded-4 shadow p-3 text-center">
+                
+                <div class="modal-header border-0 justify-content-end pb-0">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+
+                <div class="modal-body pt-0">
+                    <div class="display-5 text-rose-vif mb-2">✕</div>
+                    <h4 class="fw-bold text-rose-vif mb-2">Création de compte impossible</h4>
+                    <p class="mb-4">
+                        <?php
+                        if ($_GET['erreur'] === 'champs') {
+                            echo "Merci de remplir tous les champs obligatoires.";
+                        } else if ($_GET['erreur'] === 'existant') {
+                            echo "Un compte avec ce numéro étudiant existe déjà.";
+                        } 
+                        else {
+                            echo "Une erreur inconnue est survenue. Veuillez réessayer.";
+                        }
+                        ?>
+                    </p>
+                    <button type="button" class="btn bg-rose-vif text-fond fw-semibold rounded-pill px-4" data-bs-dismiss="modal">
+                        Réessayer
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Ouverture automatique de la popup -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const maPopup = new bootstrap.Modal(document.getElementById('popupErreur'));
+        maPopup.show();
+    </script>
+<?php endif; ?>
+
+
+
+
 <!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
 </body>
 </html>

@@ -29,3 +29,6 @@ La plateforme repose sur une gestion des accès par rôles (**RBAC**). Chaque st
   docker compose down -v
   docker compose up -d
   ```
+
+**Fichier racine** : 
+http://localhost:8080/index.html

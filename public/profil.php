@@ -1,7 +1,7 @@
 <?php
     session_start();
     if (!isset($_SESSION['numero_etudiant'])) {
-        header('Location: connexion.html');
+        header('Location: accueil.html');
         exit;
     }
 ?>

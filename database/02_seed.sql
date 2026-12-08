@@ -18,3 +18,7 @@ INSERT INTO ecoles (nom, ville, logo) VALUES
 ('Polytech Sorbonne', 'Paris', 'img/ecoles/sorbonne.png'),
 ('Polytech Tours', 'Tours', 'img/ecoles/tours.png');
 
+
+
+
+

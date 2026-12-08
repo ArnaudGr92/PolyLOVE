@@ -4,6 +4,7 @@
         header('Location: connexion.html');
         exit;
     }
+    $num_etudiant = $_SESSION['numero_etudiant'];
 ?>
 
 <!DOCTYPE html>
@@ -15,5 +16,9 @@
 </head>
 <body>
     <h1>PolyLove</h1>
+    <?php 
+    
+        echo "<p>Bienvenue, étudiant numéro : $num_etudiant</p>";   
+    ?>
 </body>
 </html>

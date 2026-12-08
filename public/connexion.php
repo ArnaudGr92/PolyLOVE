@@ -1,31 +1,3 @@
-<?php
-session_start();
-
-$erreurs = [];
-$numEtudiant = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $numEtudiant = trim($_POST['num_etudiant'] ?? '');
-    $password    = $_POST['password'] ?? '';
-
-    if ($numEtudiant === '' || !ctype_digit($numEtudiant)) {
-        $erreurs[] = "Veuillez saisir un numéro étudiant valide.";
-    }
-    if ($password === '') {
-        $erreurs[] = "Veuillez saisir votre mot de passe.";
-    }
-
-    if (empty($erreurs)) {
-        // Ici, tu vérifieras l'utilisateur en base de données (PDO + password_verify($password, $user['password_hash']))
-        $_SESSION['user'] = [
-            'num_etudiant' => $numEtudiant,
-        ];
-
-        header('Location: feed.php');
-        exit;
-    }
-}
-?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -42,13 +14,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <div class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
     <form class="card w-100 p-4 p-sm-5"
-          style="max-width: 450px;"
-          method="POST"
-          action="">
+          style="max-width: 450px;" method="POST"
+          action="action/traitementConnexion.php">
 
         <!-- EN-TÊTE -->
         <div class="text-center mb-4">
-            <a class="d-inline-flex align-items-center justify-content-center" href="index.php">
+            <a class="d-inline-flex align-items-center justify-content-center" href="index.html">
                 <img src="images/logo.png" alt="Logo PolyLOVE" width="170">
             </a>
 
@@ -57,17 +28,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 Connecte-toi à ton espace PolyL♥VE.
             </p>
         </div>
-
-        <!-- MESSAGES D'ERREUR -->
-        <?php if (!empty($erreurs)): ?>
-            <div class="alert alert-danger py-2 small" role="alert">
-                <ul class="mb-0 ps-3">
-                    <?php foreach ($erreurs as $erreur): ?>
-                        <li><?= htmlspecialchars($erreur, ENT_QUOTES, 'UTF-8') ?></li>
-                    <?php endforeach; ?>
-                </ul>
-            </div>
-        <?php endif; ?>
 
         <!-- NUMÉRO ÉTUDIANT -->
         <div class="mb-3">
@@ -82,7 +42,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 placeholder="23456789"
                 inputmode="numeric"
                 autocomplete="username"
-                value="<?= htmlspecialchars($numEtudiant, ENT_QUOTES, 'UTF-8') ?>"
                 required
             >
         </div>
@@ -125,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <!-- RETOUR -->
         <p class="text-center mt-3 mb-0">
-            <a href="index.php" class="text-muted-custom small">
+            <a href="index.html" class="text-muted-custom small">
                 ← Retour à l'accueil
             </a>
         </p>
@@ -134,5 +93,77 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<?php if (isset($_GET['erreur'])): ?>
+    <!-- 2. Structure de la popup centrée -->
+    <div class="modal fade" id="popupErreur" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-fond text-prune border-0 rounded-4 shadow p-3 text-center">
+                
+                <div class="modal-header border-0 justify-content-end pb-0">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+
+                <div class="modal-body pt-0">
+                    <div class="display-5 text-rose-vif mb-2">✕</div>
+                    <h4 class="fw-bold text-rose-vif mb-2">Connexion impossible</h4>
+                    <p class="mb-4">
+                        <?php
+                        if ($_GET['erreur'] === 'champs') {
+                            echo "Merci de remplir ton numéro étudiant et ton mot de passe.";
+                        } else {
+                            echo "Numéro étudiant ou mot de passe incorrect.";
+                        }
+                        ?>
+                    </p>
+                    <button type="button" class="btn bg-rose-vif text-fond fw-semibold rounded-pill px-4" data-bs-dismiss="modal">
+                        Réessayer
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Ouverture automatique de la popup -->
+    <script>
+        const maPopup = new bootstrap.Modal(document.getElementById('popupErreur'));
+        maPopup.show();
+    </script>
+<?php endif; ?>
+
+
+<?php if (isset($_GET['success']) && $_GET['success'] === 'inscription'): ?>
+    <!-- Structure de la popup de succès -->
+    <div class="modal fade" id="popupSuccess" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-fond text-prune border-0 rounded-4 shadow p-3 text-center">
+                
+                <div class="modal-header border-0 justify-content-end pb-0">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+
+                <div class="modal-body pt-0">
+                    <div class="display-5 text-rose-vif mb-2">♥</div>
+                    <h4 class="fw-bold text-rose-vif mb-2">Inscription réussie !</h4>
+                    <p class="mb-4">
+                        Ton compte <strong>PolyL♥VE</strong> a bien été créé. Tu peux maintenant te connecter.
+                    </p>
+                    <button type="button" class="btn bg-rose-vif text-fond fw-semibold rounded-pill px-4" data-bs-dismiss="modal">
+                        Se connecter
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Ouverture automatique de la popup -->
+    <script>
+        const popupSuccess = new bootstrap.Modal(document.getElementById('popupSuccess'));
+        popupSuccess.show();
+    </script>
+<?php endif; ?>
 </body>
 </html>
