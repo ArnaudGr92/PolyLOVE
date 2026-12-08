@@ -1,0 +1,48 @@
+<?php
+    session_start();
+    $num_etudiant = trim($_POST['num_etudiant'] ?? "");
+    $password = trim($_POST['password'] ?? "");
+
+    if ($num_etudiant === "" || $password === "") {
+        header('Location: inscription.html?erreur=champs');
+        exit;
+    }
+
+    // Connexion à la base de données
+    $host = 'db';
+    $user = "app_user";
+    $pass = "app_password";
+    $base = "mon_projet";
+
+    $bdd = mysqli_connect($host,$user,$pass,$base);
+    if (!$bdd){
+        die('Echec de connexion au serveur de base de données:'.mysqli_connect_error().' '.mysqli_connect_errno());
+    }
+
+    mysqli_set_charset($bdd, "utf8");
+
+    // Échappement des chaînes
+    $numEtudiantSql = mysqli_real_escape_string($bdd, $num_etudiant);
+    $passwordSql = mysqli_real_escape_string($bdd, $password);
+
+    $query = "SELECT * FROM User WHERE numero_etudiant='$numEtudiantSql' AND mot_de_passe='$passwordSql'";
+
+    $result = mysqli_query($bdd,$query);
+
+    if ($result === false) {
+        die("Erreur SQL : " . htmlspecialchars(mysqli_error($bdd), ENT_QUOTES, "UTF-8"));
+    }
+    if(mysqli_num_rows($result) > 0){
+        
+        $user = mysqli_fetch_assoc($result);
+        $_SESSION['num_etudiant'] = $user['numero_etudiant'];
+        $_SESSION['role'] = $user['role'];
+        header('Location: accueil.php');
+        exit;
+    } else {
+        header('Location: inscription.html?erreur=identifiants');
+        exit;   
+    }
+
+
+?>
