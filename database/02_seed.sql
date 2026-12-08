@@ -18,7 +18,8 @@ INSERT INTO ecoles (nom, ville, logo) VALUES
 ('Polytech Sorbonne', 'Paris', 'img/ecoles/sorbonne.png'),
 ('Polytech Tours', 'Tours', 'img/ecoles/tours.png');
 
-
-
+INSERT INTO utilisateurs (numero_etudiant, password, prenom, nom, date_naissance, genre, ecole_id, role) VALUES
+('123456789', 'admin123', 'Arnaud', 'Admin', '2006-03-13', 'homme', 14, 'polyadmin'),
+('12345678', 'arnaudgrand', 'Arnaud', 'Grandchamp', '2006-03-13', 'homme', 14, 'polyloveur'); ;
 
 
