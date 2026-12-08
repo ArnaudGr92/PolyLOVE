@@ -12,7 +12,7 @@
     $host = 'db';
     $user = "app_user";
     $pass = "app_password";
-    $base = "mon_projet";
+    $base = "polymatch";
 
     $bdd = mysqli_connect($host,$user,$pass,$base);
     if (!$bdd){
@@ -25,7 +25,7 @@
     $numEtudiantSql = mysqli_real_escape_string($bdd, $num_etudiant);
     $passwordSql = mysqli_real_escape_string($bdd, $password);
 
-    $query = "SELECT * FROM User WHERE numero_etudiant='$numEtudiantSql' AND mot_de_passe='$passwordSql'";
+    $query = "SELECT * FROM utilisateurs WHERE numero_etudiant='$numEtudiantSql' AND password='$passwordSql'";
 
     $result = mysqli_query($bdd,$query);
 
