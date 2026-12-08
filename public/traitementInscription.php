@@ -21,7 +21,7 @@
             $numero_etudiant = trim($_POST['numero_etudiant'] ?? "");
             $date_naissance  = trim($_POST['date_naissance'] ?? "");
             $genre           = trim($_POST['genre'] ?? "");
-            $ecole_id        = (int) ($_POST['ecole_id'] ?? 0);
+            $ecole_id        = (int) ($_POST['ecole_id'] ?? 1);
             $password        = $_POST['password'] ?? "";
 
             // 2. Vérification des champs obligatoires
@@ -30,10 +30,9 @@
                 $prenom === "" ||
                 $numero_etudiant === "" ||
                 $date_naissance === "" ||
-                !in_array($genre, ['homme', 'femme'], true) ||
-                $ecole_id < 1 ||
-                $ecole_id > 16 ||
-                $password === ""
+                $genre === "" ||
+                $password === "" ||
+                $ecole_id < 1 || $ecole_id > 16
             ) {
                 echo "<p class='text-fond'>Champs manquants ou invalides, veuillez refaire votre inscription <a class='text-fond fw-bold' href='inscription.html'>ici</a>.</p>";
             } else {
@@ -41,7 +40,7 @@
                 $host = 'db';
                 $user = "app_user";
                 $pass = "app_password";
-                $base = "mon_projet";
+                $base = "polymatch";
 
                 try {
                     $bdd = mysqli_connect($host, $user, $pass, $base);
@@ -53,22 +52,21 @@
                     $numEtudiantSql   = mysqli_real_escape_string($bdd, $numero_etudiant);
                     $dateNaissanceSql = mysqli_real_escape_string($bdd, $date_naissance);
                     $genreSql         = mysqli_real_escape_string($bdd, $genre);
-                    $passwordHash     = password_hash($password, PASSWORD_DEFAULT);
-                    $passwordHashSql  = mysqli_real_escape_string($bdd, $passwordHash);
+                    $passwordSql = mysqli_real_escape_string($bdd, $password);
 
                     // Vérification si l'utilisateur existe déjà
                     $query  = "SELECT numero_etudiant FROM utilisateurs WHERE numero_etudiant = '$numEtudiantSql'";
                     $result = mysqli_query($bdd, $query);
-
+                    //echo "$query";
                     if ($result && mysqli_num_rows($result) > 0) {
                         echo "<p class='text-fond'>Un compte avec ce numéro d'étudiant existe déjà. Veuillez vous connecter <a class='text-fond fw-bold' href='connexion.php'>ici</a>.</p>";
                     } else {
                         $insertQuery = "INSERT INTO utilisateurs (
                                             numero_etudiant, password, prenom, nom, date_naissance, genre, ecole_id, role
                                         ) VALUES (
-                                            '$numEtudiantSql', '$passwordHashSql', '$prenomSql', '$nomSql', '$dateNaissanceSql', '$genreSql', $ecole_id, 'polyloveur'
+                                            '$numEtudiantSql', '$passwordSql', '$prenomSql', '$nomSql', '$dateNaissanceSql', '$genreSql', $ecole_id, 'polyloveur'
                                         )";
-
+                        //echo "$insertQuery";
                         mysqli_query($bdd, $insertQuery);
                         echo "<p class='text-fond'>Votre compte a bien été créé. Vous pouvez maintenant vous connecter <a class='text-fond fw-bold' href='connexion.php'>ici</a>.</p>";
                     }

@@ -16,7 +16,7 @@ CREATE TABLE utilisateurs (
     nom VARCHAR(80) NOT NULL,
     date_naissance DATE NOT NULL,
     genre ENUM('homme', 'femme') NOT NULL,
-    genre_recherche ENUM('homme', 'femme', 'tous') NOT NULL DEFAULT 'tous',
+    genre_recherche ENUM('homme', 'femme', 'tous'),
     bio TEXT NULL,
     ecole_id INT UNSIGNED NOT NULL,
     filiere VARCHAR(100) NULL,
