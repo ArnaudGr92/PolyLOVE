@@ -1,0 +1,19 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+body {
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Fonds (bg-...) */
+.bg-rose-vif   { background-color: #E5397D !important; }
+.bg-rose-moyen { background-color: #F48FB1 !important; }
+.bg-rose-clair { background-color: #FBCFE8 !important; }
+.bg-fond       { background-color: #FFF5F8 !important; }
+.bg-prune      { background-color: #6B4C7F !important; }
+
+/* Textes (text-...) */
+.text-rose-vif   { color: #E5397D !important; }
+.text-rose-moyen { color: #F48FB1 !important; }
+.text-rose-clair { color: #FBCFE8 !important; }
+.text-fond       { color: #FFF5F8 !important; }
+.text-prune      { color: #6B4C7F !important; }
