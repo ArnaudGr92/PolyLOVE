@@ -2,10 +2,27 @@ SET NAMES utf8mb4;
 
 DROP TABLE IF EXISTS ecoles;
 
-
 CREATE TABLE ecoles (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(100) NOT NULL UNIQUE,
     ville VARCHAR(100) NOT NULL,
     logo VARCHAR(255) NULL DEFAULT 'img/ecoles/default-polytech.png'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE utilisateurs (
+    numero_etudiant VARCHAR(20) PRIMARY KEY,
+    prenom VARCHAR(80) NOT NULL,
+    nom VARCHAR(80) NOT NULL,
+    date_naissance DATE NOT NULL,
+    genre ENUM('homme', 'femme') NOT NULL,
+    genre_recherche ENUM('homme', 'femme', 'tous') NOT NULL DEFAULT 'tous',
+    bio TEXT NULL,
+    ecole_id INT UNSIGNED NOT NULL,
+    filiere VARCHAR(100) NULL,
+    promo ENUM('PeiP1', 'PeiP2', 'ET3', 'ET4', 'ET5', 'APP3', 'APP4', 'APP5', 'Alumni') ,
+    role ENUM('polyloveur', 'polypremium', 'polycupidon', 'polyadmin') NOT NULL DEFAULT 'polyloveur',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_utilisateur_ecole FOREIGN KEY (ecole_id) REFERENCES ecoles(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
