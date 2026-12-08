@@ -11,6 +11,7 @@ CREATE TABLE ecoles (
 
 CREATE TABLE utilisateurs (
     numero_etudiant VARCHAR(20) PRIMARY KEY,
+    password VARCHAR(50) NOT NULL,
     prenom VARCHAR(80) NOT NULL,
     nom VARCHAR(80) NOT NULL,
     date_naissance DATE NOT NULL,
