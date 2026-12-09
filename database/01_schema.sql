@@ -18,6 +18,7 @@ CREATE TABLE utilisateurs (
     genre ENUM('homme', 'femme') NOT NULL,
     genre_recherche ENUM('homme', 'femme', 'tous'),
     bio TEXT NULL,
+    ville VARCHAR(100) NULL,
     ecole_id INT UNSIGNED NOT NULL,
     filiere VARCHAR(100) NULL,
     promo ENUM('PeiP1', 'PeiP2', 'ET3', 'ET4', 'ET5', 'APP3', 'APP4', 'APP5', 'Alumni') ,

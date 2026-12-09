@@ -39,10 +39,6 @@
         $_SESSION['role'] = $user['role'];
         $_SESSION['prenom'] = $user['prenom'];
         $_SESSION['nom'] = $user['nom'];
-        $_SESSION['date_naissance'] = $user['date_naissance'];
-        $_SESSION['genre'] = $user['genre'];
-        $_SESSION['ecole_id'] = $user['ecole_id'];
-        
         header('Location: ../accueil.php');
         exit;  
     } else {

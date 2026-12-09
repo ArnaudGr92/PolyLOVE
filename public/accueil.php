@@ -195,7 +195,7 @@ if ($resProfiles) {
         </p>
 
         <nav class="nav flex-row flex-md-column gap-1 overflow-x-auto flex-nowrap">
-            <a href="profil.html" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
+            <a href="profil.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
                 <span>👤</span> <span>Mon profil</span>
             </a>
             <a href="modifier-profil.html" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
