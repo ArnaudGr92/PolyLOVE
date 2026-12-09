@@ -5,7 +5,7 @@
         exit;
     }
     if (isset($_SESSION['role']) && $_SESSION['role'] === 'polyadmin') {
-        header('Location: admin.php');
+        header('Location: dashboard.php');
         exit;
     }
     $num_etudiant = $_SESSION['numero_etudiant'];
