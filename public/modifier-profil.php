@@ -9,6 +9,7 @@ if (!isset($_SESSION['numero_etudiant']) || !isset($_SESSION['role']) || !isset(
 $prenomUser = $_SESSION['prenom'];
 $nomUser = $_SESSION['nom'];
 $roleUser = $_SESSION['role'];
+$img_path = $_SESSION['path_img'] ?? './../images/anonymous_user.png';
 
 $host = 'db';
 $user = "app_user";
@@ -120,7 +121,7 @@ if (mysqli_num_rows($result) > 0) {
 
             <div class="mt-auto pt-3 border-top d-none d-md-block">
                 <div class="d-flex align-items-center gap-3">
-                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"
+                    <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8') ?>"
                         alt="Photo de profil" class="avatar avatar-sm">
                     <div>
                         <strong class="d-block small"><?php echo htmlspecialchars($user['prenom'] . ' ' . $user['nom']); ?></strong>
@@ -141,7 +142,7 @@ if (mysqli_num_rows($result) > 0) {
                     <h1 class="h2 fw-bolder mb-1">Modifier mon profil <span class="text-pink">✏️</span></h1>
                     <p class="text-muted-custom small mb-0">Mets à jour tes informations pour les autres PolyLoveurs.</p>
                 </div>
-                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"
+                <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8') ?>"
                     alt="Mon profil" class="avatar avatar-md">
             </header>
 

@@ -81,13 +81,57 @@ try {
         }
     }
 
+    if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
+
+        // 1. Vérifier la taille (2 Mo max) et le vrai type MIME du fichier
+        $finfo = new finfo(FILEINFO_MIME_TYPE);
+        $mimeType = $finfo->file($_FILES['photo']['tmp_name']);
+        $formatsAutorises = [
+            'image/jpeg' => 'jpg',
+            'image/png'  => 'png',
+            'image/webp' => 'webp',
+        ];
+
+        if ($_FILES['photo']['size'] <= 2 * 1024 * 1024 && isset($formatsAutorises[$mimeType])) {
+
+            $dossier = __DIR__ . '/../uploads/profils/';
+            if (!is_dir($dossier)) {
+                mkdir($dossier, 0775, true);
+            }
+
+            $numSql = mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']);
+
+            // 2. Récupérer l'ancienne photo pour la supprimer après remplacement
+            $resAncienne = mysqli_query($bdd, "SELECT photo_profil FROM utilisateurs WHERE numero_etudiant = '$numSql'");
+            $anciennePhoto = mysqli_fetch_assoc($resAncienne)['photo_profil'] ?? null;
+
+            $extension = $formatsAutorises[$mimeType];
+            $nouveauNom = $_SESSION['numero_etudiant'] . '_' . uniqid() . '.' . $extension;
+            $destination = $dossier . $nouveauNom;
+
+            if (move_uploaded_file($_FILES['photo']['tmp_name'], $destination)) {
+                $nomSql = mysqli_real_escape_string($bdd, $nouveauNom);
+                $query_photo = "UPDATE utilisateurs SET photo_profil = '$nomSql' WHERE numero_etudiant = '$numSql'";
+
+                if (mysqli_query($bdd, $query_photo)) {
+                    // 4. Supprimer l'ancienne image du disque si elle existait
+                    if (!empty($anciennePhoto)) {
+                        $cheminAncien = $dossier . basename($anciennePhoto);
+                        if (is_file($cheminAncien)) {
+                            unlink($cheminAncien);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     // Validation définitive en base
     mysqli_commit($bdd);
     mysqli_close($bdd);
 
     header('Location: ./../profil.php?success=profil');
     exit;
-
 } catch (Throwable $e) {
     if ($bdd instanceof mysqli) {
         try {
@@ -101,4 +145,3 @@ try {
     header('Location: ./../profil.php?erreur=profil');
     exit;
 }
-?>

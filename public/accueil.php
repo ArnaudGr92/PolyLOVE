@@ -34,11 +34,8 @@ if ($resCurrent && mysqli_num_rows($resCurrent) > 0) {
 $prenomUser = htmlspecialchars($currentUser['prenom'] ?? ($_SESSION['prenom'] ?? ''), ENT_QUOTES, 'UTF-8');
 $nomUser = htmlspecialchars($currentUser['nom'] ?? ($_SESSION['nom'] ?? ''), ENT_QUOTES, 'UTF-8');
 $roleUser = htmlspecialchars($currentUser['role'] ?? ($_SESSION['role'] ?? 'etudiant'), ENT_QUOTES, 'UTF-8');
-$avatarUser = htmlspecialchars(
-    !empty($currentUser['photo']) ? $currentUser['photo'] : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100',
-    ENT_QUOTES,
-    'UTF-8'
-);
+
+$img_path = $_SESSION['path_img'] ?? '/images/anonymous_user.png';
 
 function calculerAge(?string $dateNaissance): ?int {
     if (empty($dateNaissance) || $dateNaissance === '0000-00-00') {
@@ -205,7 +202,7 @@ if ($resProfiles) {
 
         <div class="mt-auto pt-3 border-top d-none d-md-block">
             <div class="d-flex align-items-center gap-3">
-                <img src="<?= $avatarUser ?>"
+                <img src="<?= $img_path ?>"
                      alt="Photo de profil" class="avatar avatar-sm">
                 <div>
                     <strong class="d-block small"><?= trim($prenomUser . ' ' . $nomUser) ?: 'Mon compte' ?></strong>
@@ -236,7 +233,7 @@ if ($resProfiles) {
                         Bienvenue <?= $prenomUser !== '' ? $prenomUser : 'sur PolyL♥VE' ?> !
                     </span>
                     <a href="profil.html">
-                        <img src="<?= $avatarUser ?>"
+                        <img src="<?= $img_path ?>"
                              alt="Mon profil" class="avatar avatar-md">
                     </a>
                 </div>

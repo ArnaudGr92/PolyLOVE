@@ -1,54 +1,62 @@
 <?php
-session_start();
+    session_start();
 
-if (!isset($_SESSION['numero_etudiant']) || !isset($_SESSION['role']) || !isset($_SESSION['prenom']) || !isset($_SESSION['nom'])) {
-    header('Location: connexion.php');
-    exit;
-}
+    if (!isset($_SESSION['numero_etudiant']) || !isset($_SESSION['role']) || !isset($_SESSION['prenom']) || !isset($_SESSION['nom'])) {
+        header('Location: connexion.php');
+        exit;
+    }
 
-$roleUser = $_SESSION['role'];
+    $roleUser = $_SESSION['role'];
 
-$host = 'db';
-$user = "app_user";
-$pass = "app_password";
-$base = "polymatch";
+    $host = 'db';
+    $user = "app_user";
+    $pass = "app_password";
+    $base = "polymatch";
 
-$bdd = mysqli_connect($host, $user, $pass, $base);
-if (!$bdd) {
-    die('Echec de connexion au serveur de base de données:' . mysqli_connect_error() . ' ' . mysqli_connect_errno());
-}
+    $bdd = mysqli_connect($host, $user, $pass, $base);
+    if (!$bdd) {
+        die('Echec de connexion au serveur de base de données:' . mysqli_connect_error() . ' ' . mysqli_connect_errno());
+    }
 
-mysqli_set_charset($bdd, "utf8mb4");
+    mysqli_set_charset($bdd, "utf8mb4");
 
-$query = "SELECT utilisateurs.*, ecoles.nom AS ecole_nom 
-          FROM utilisateurs 
-          JOIN ecoles ON utilisateurs.ecole_id = ecoles.id 
-          WHERE numero_etudiant = '" . mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']) . "'";
+    $query = "SELECT utilisateurs.*, ecoles.nom AS ecole_nom 
+            FROM utilisateurs 
+            JOIN ecoles ON utilisateurs.ecole_id = ecoles.id 
+            WHERE numero_etudiant = '" . mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']) . "'";
 
-$result = mysqli_query($bdd, $query);
-if ($result === false) {
-    die("Erreur SQL : " . htmlspecialchars(mysqli_error($bdd), ENT_QUOTES, "UTF-8"));
-}
+    $result = mysqli_query($bdd, $query);
+    if ($result === false) {
+        die("Erreur SQL : " . htmlspecialchars(mysqli_error($bdd), ENT_QUOTES, "UTF-8"));
+    }
 
-if (mysqli_num_rows($result) > 0) {
-    $user = mysqli_fetch_assoc($result);
-    $dateNaissanceUser = $user['date_naissance'] ?? 'Non renseignée';
-    $villeUser = $user['ville'] ?? 'Non renseignée';
-    $ecoleUser = $user['ecole_nom'] ?? 'Non renseignée';
-    $filiereUser = $user['filiere'] ?? 'Non renseignée';
-    $promoUser = $user['promo'] ?? 'Non renseignée';
-    $genreRechercheUser = $user['genre_recherche'] ?? 'Non renseignée';
-    $genreUser = $user['genre'] ?? 'Non renseignée';
-    $derniereModificationUser = $user['updated_at'] ?? 'Non renseignée';
-    $bioUser = $user['bio'] ?? 'Non renseignée';
-    $prenomUser = $user['prenom'];
-    $nomUser = $user['nom'];
-} else {
-    die("Utilisateur non trouvé.");
-}
-$_SESSION['prenom'] = $prenomUser;
-$_SESSION['nom'] = $nomUser;
+    if (mysqli_num_rows($result) > 0) {
+        $user = mysqli_fetch_assoc($result);
+        $dateNaissanceUser = $user['date_naissance'] ?? 'Non renseignée';
+        $villeUser = $user['ville'] ?? 'Non renseignée';
+        $ecoleUser = $user['ecole_nom'] ?? 'Non renseignée';
+        $filiereUser = $user['filiere'] ?? 'Non renseignée';
+        $promoUser = $user['promo'] ?? 'Non renseignée';
+        $genreRechercheUser = $user['genre_recherche'] ?? 'Non renseignée';
+        $genreUser = $user['genre'] ?? 'Non renseignée';
+        $derniereModificationUser = $user['updated_at'] ?? 'Non renseignée';
+        $bioUser = $user['bio'] ?? 'Non renseignée';
+        $prenomUser = $user['prenom'];
+        $nomUser = $user['nom'];
+        $img_path =  $user['photo_profil'];
+    } else {
+        die("Utilisateur non trouvé.");
+    }
+    $_SESSION['prenom'] = $prenomUser;
+    $_SESSION['nom'] = $nomUser;
+    $_SESSION['path_img'] = $img_path;
 
+    if (!empty($user['photo_profil'])) {
+        $_SESSION['path_img'] = '/uploads/profils/' . $user['photo_profil'];
+    } else {
+        $_SESSION['path_img'] = '/images/anonymous_user.png';
+    }
+    $img_path = $_SESSION['path_img'];
 ?>
 
 
@@ -115,7 +123,7 @@ $_SESSION['nom'] = $nomUser;
 
             <div class="mt-auto pt-3 border-top d-none d-md-block">
                 <div class="d-flex align-items-center gap-3">
-                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"
+                    <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8') ?>"
                         alt="Photo de profil" class="avatar avatar-sm">
                     <div>
                         <strong class="d-block small"><?= trim($prenomUser . ' ' . $nomUser) ?: 'Mon compte' ?></strong>
@@ -136,7 +144,7 @@ $_SESSION['nom'] = $nomUser;
                     <h1 class="h2 fw-bolder mb-1">Mon profil <span class="text-pink">👤</span></h1>
                     <p class="text-muted-custom small mb-0">Voici comment les autres PolyLoveurs peuvent te découvrir.</p>
                 </div>
-                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"
+                <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8') ?>"
                     alt="Mon profil" class="avatar avatar-md">
             </header>
 

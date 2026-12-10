@@ -21,6 +21,7 @@ CREATE TABLE utilisateurs (
     ville VARCHAR(100) NULL,
     ecole_id INT UNSIGNED NOT NULL,
     filiere VARCHAR(100) NULL,
+    photo_profil VARCHAR(255), 
     promo ENUM('PeiP1', 'PeiP2', 'ET3', 'ET4', 'ET5', 'APP3', 'APP4', 'APP5', 'Alumni', 'Non renseignée') NOT NULL DEFAULT 'Non renseignée',
     role ENUM('polyloveur', 'polypremium', 'polycupidon', 'polyadmin') NOT NULL DEFAULT 'polyloveur',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -38,7 +39,6 @@ CREATE TABLE photos (
     est_principale BOOLEAN NOT NULL DEFAULT FALSE,
     ordre TINYINT UNSIGNED NOT NULL DEFAULT 1,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
     CONSTRAINT fk_photo_utilisateur FOREIGN KEY (utilisateur_numero) REFERENCES utilisateurs(numero_etudiant) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
