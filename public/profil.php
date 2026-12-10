@@ -18,7 +18,7 @@ if (!$bdd) {
     die('Echec de connexion au serveur de base de données:' . mysqli_connect_error() . ' ' . mysqli_connect_errno());
 }
 
-mysqli_set_charset($bdd, "utf8");
+mysqli_set_charset($bdd, "utf8mb4");
 
 $query = "SELECT utilisateurs.*, ecoles.nom AS ecole_nom 
           FROM utilisateurs 
@@ -47,7 +47,7 @@ if (mysqli_num_rows($result) > 0) {
     die("Utilisateur non trouvé.");
 }
 $_SESSION['prenom'] = $prenomUser;
-$_SESSION['nom'] = $nomUser; 
+$_SESSION['nom'] = $nomUser;
 
 ?>
 
@@ -55,7 +55,7 @@ $_SESSION['nom'] = $nomUser;
 <!DOCTYPE html>
 <html lang="fr">
 
-<head>  
+<head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PolyLove</title>
@@ -173,17 +173,25 @@ $_SESSION['nom'] = $nomUser;
 
                         <div>
                             <h3 class="section-label mb-3">Mes centres d'intérêts</h3>
-                            <div class="d-flex flex-wrap gap-2">
+                            <div class="d-flex flex-column align-items-start gap-2">
                                 <?php
-                                    $requete = "SELECT * FROM utilisateur_interets WHERE utilisateur_numero = '" . mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']) . "'";
-                                    $resultat = mysqli_query($bdd, $requete);
-                                    if($resultat && mysqli_num_rows($resultat) > 0) {
-                                        while($interet = mysqli_fetch_assoc($resultat)) {
-                                            echo '<span class="interest-pill">'. htmlspecialchars($interet['icone'], ENT_QUOTES, 'UTF-8') . " " .  htmlspecialchars($interet['intitule'], ENT_QUOTES, 'UTF-8') . '</span>';
-                                        }
-                                    } else {
-                                        echo '<span class="text-muted-custom">Aucun centre d\'intérêt renseigné.</span>';
+                                $requete = "SELECT i.intitule, i.icone 
+                                FROM utilisateur_interets 
+                                JOIN interets i ON i.id = utilisateur_interets.interet_id 
+                                WHERE utilisateur_numero = '" . mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']) . "'";
+                                $resultat = mysqli_query($bdd, $requete);
+
+                                if ($resultat && mysqli_num_rows($resultat) > 0) {
+                                    while ($interet = mysqli_fetch_assoc($resultat)) {
+                                        echo '<span class="interest-pill">'
+                                            . htmlspecialchars($interet['icone'], ENT_QUOTES, 'UTF-8') . ' '
+                                            . htmlspecialchars($interet['intitule'], ENT_QUOTES, 'UTF-8')
+                                            . '</span>';
                                     }
+                                    mysqli_free_result($resultat);
+                                } else {
+                                    echo '<span class="text-muted-custom">Aucun centre d\'intérêt renseigné.</span>';
+                                }
                                 ?>
                             </div>
                         </div>
