@@ -1,13 +1,11 @@
 <?php
 session_start();
 
-if(!isset($_SESSION['numero_etudiant']) || !isset($_SESSION['role']) || !isset($_SESSION['prenom']) || !isset($_SESSION['nom'])) {
+if (!isset($_SESSION['numero_etudiant']) || !isset($_SESSION['role']) || !isset($_SESSION['prenom']) || !isset($_SESSION['nom'])) {
     header('Location: connexion.php');
     exit;
 }
 
-$prenomUser = $_SESSION['prenom'];
-$nomUser = $_SESSION['nom'];
 $roleUser = $_SESSION['role'];
 
 $host = 'db';
@@ -15,9 +13,9 @@ $user = "app_user";
 $pass = "app_password";
 $base = "polymatch";
 
-$bdd = mysqli_connect($host,$user,$pass,$base);
-if (!$bdd){
-    die('Echec de connexion au serveur de base de données:'.mysqli_connect_error().' '.mysqli_connect_errno());
+$bdd = mysqli_connect($host, $user, $pass, $base);
+if (!$bdd) {
+    die('Echec de connexion au serveur de base de données:' . mysqli_connect_error() . ' ' . mysqli_connect_errno());
 }
 
 mysqli_set_charset($bdd, "utf8");
@@ -42,10 +40,14 @@ if (mysqli_num_rows($result) > 0) {
     $genreRechercheUser = $user['genre_recherche'] ?? 'Non renseignée';
     $genreUser = $user['genre'] ?? 'Non renseignée';
     $derniereModificationUser = $user['updated_at'] ?? 'Non renseignée';
-    $bioUser = $user['bio'] ?? 'Non renseignée';   
+    $bioUser = $user['bio'] ?? 'Non renseignée';
+    $prenomUser = $user['prenom'];
+    $nomUser = $user['nom'];
 } else {
     die("Utilisateur non trouvé.");
 }
+$_SESSION['prenom'] = $prenomUser;
+$_SESSION['nom'] = $nomUser; 
 
 ?>
 
@@ -143,7 +145,7 @@ if (mysqli_num_rows($result) > 0) {
                 <!-- 1. EN-TÊTE : Photo ronde + Nom Prénom | Bouton à droite -->
                 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 pb-4 border-bottom border-pink-subtle">
                     <div class="d-flex align-items-center gap-3">
-                        <img src="/images/logo.png" alt="Photo de profil"  height="88" class="profile-avatar rounded-circle">
+                        <img src="/images/logo.png" alt="Photo de profil" height="88" class="profile-avatar rounded-circle">
                         <div>
                             <h2 class="h4 fw-bold text-prune mb-1"><?= htmlspecialchars($prenomUser . ' ' . $nomUser, ENT_QUOTES, 'UTF-8') ?: 'Nom Prénom' ?></h2>
                             <span class="badge bg-rose-clair text-rose-vif rounded-pill px-3 py-1 fw-semibold">
@@ -172,11 +174,17 @@ if (mysqli_num_rows($result) > 0) {
                         <div>
                             <h3 class="section-label mb-3">Mes centres d'intérêts</h3>
                             <div class="d-flex flex-wrap gap-2">
-                                <span class="interest-pill">⚽ Football</span>
-                                <span class="interest-pill">✈️ Voyages</span>
-                                <span class="interest-pill">🎵 Musique</span>
-                                <span class="interest-pill">💻 Tech</span>
-                                <span class="interest-pill">🍿 Cinéma</span>
+                                <?php
+                                    $requete = "SELECT * FROM utilisateur_interets WHERE utilisateur_numero = '" . mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']) . "'";
+                                    $resultat = mysqli_query($bdd, $requete);
+                                    if($resultat && mysqli_num_rows($resultat) > 0) {
+                                        while($interet = mysqli_fetch_assoc($resultat)) {
+                                            echo '<span class="interest-pill">'. htmlspecialchars($interet['icone'], ENT_QUOTES, 'UTF-8') . " " .  htmlspecialchars($interet['intitule'], ENT_QUOTES, 'UTF-8') . '</span>';
+                                        }
+                                    } else {
+                                        echo '<span class="text-muted-custom">Aucun centre d\'intérêt renseigné.</span>';
+                                    }
+                                ?>
                             </div>
                         </div>
                     </div>
@@ -230,7 +238,83 @@ if (mysqli_num_rows($result) > 0) {
         </main>
 
     </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <?php if (isset($_GET['success']) && $_GET['success'] === 'profil'): ?>
+        <!-- Structure de la popup de succès -->
+        <div class="modal fade" id="popupSuccess" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content bg-fond text-prune border-0 rounded-4 shadow p-3 text-center">
+
+                    <div class="modal-header border-0 justify-content-end pb-0">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+
+                    <div class="modal-body pt-0">
+                        <div class="display-5 text-rose-vif mb-2">♥</div>
+                        <h4 class="fw-bold text-rose-vif mb-2">Profil mis à jour !</h4>
+                        <p class="mb-4">
+                            Ton profil a bien été mis à jour.
+                        </p>
+                        <button type="button" class="btn bg-rose-vif text-fond fw-semibold rounded-pill px-4" data-bs-dismiss="modal">
+                            Continuer
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Ouverture automatique de la popup -->
+        <script>
+            const popupSuccess = new bootstrap.Modal(document.getElementById('popupSuccess'));
+            popupSuccess.show();
+        </script>
+    <?php endif; ?>
+
+
+
+    <?php if (isset($_GET['erreur'])): ?>
+        <!-- 2. Structure de la popup centrée -->
+        <div class="modal fade" id="popupErreur" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content bg-fond text-prune border-0 rounded-4 shadow p-3 text-center">
+
+                    <div class="modal-header border-0 justify-content-end pb-0">
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+
+                    <div class="modal-body pt-0">
+                        <div class="display-5 text-rose-vif mb-2">✕</div>
+                        <h4 class="fw-bold text-rose-vif mb-2">Modification échouée</h4>
+                        <p class="mb-4">
+                            <?php
+                            if ($_GET['erreur'] === 'champs') {
+                                echo "Des champs obligatoires sont manquants. Merci de remplir tous les champs.";
+                            } else {
+                                echo "Une erreur est survenue lors de la modification de ton profil.";
+                            }
+                            ?>
+                        </p>
+                        <button type="button" class="btn bg-rose-vif text-fond fw-semibold rounded-pill px-4" data-bs-dismiss="modal">
+                            Réessayer
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Ouverture automatique de la popup -->
+        <script>
+            const maPopup = new bootstrap.Modal(document.getElementById('popupErreur'));
+            maPopup.show();
+        </script>
+    <?php endif; ?>
+
+
+
 </body>
 
 </html>

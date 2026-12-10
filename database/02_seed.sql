@@ -23,3 +23,35 @@ INSERT INTO utilisateurs (numero_etudiant, password, prenom, nom, date_naissance
 ('12345678', 'arnaudgrand', 'Arnaud', 'Grandchamp', '2006-03-13', 'homme', 14, 'polyloveur'); ;
 
 
+INSERT INTO interets (intitule, icone) VALUES
+-- Sports & Activités
+('Football', '⚽'),
+('Sport & Muscu', '🏋️'),
+('Course à pied', '🏃'),
+('Randonnée', '🥾'),
+('Escalade', '🧗'),
+('Sports de glisse', '🏂'),
+
+-- Culture, Médias & Geek
+('Cinéma & Séries', '🍿'),
+('Musique', '🎵'),
+('Concerts & Festivals', '🎤'),
+('Jeux vidéo', '🎮'),
+('Tech & Code', '💻'),
+('Lecture', '📚'),
+('Photographie', '📸'),
+('Dessin & Art', '🎨'),
+
+-- Lifestyle & Sorties
+('Voyages', '✈️'),
+('Cuisine', '🍳'),
+('Gastronomie', '🍕'),
+('Soirées étudiantes', '🍻'),
+('Jeux de société', '🎲'),
+('Café & Brunch', '☕'),
+
+-- Valeurs & Personnalité
+('Écologie', '🌱'),
+('Bénévolat', '🤝'),
+('Animaux', '🐶'),
+('Humour & Second degré', '😂');

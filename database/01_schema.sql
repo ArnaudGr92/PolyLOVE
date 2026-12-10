@@ -21,7 +21,7 @@ CREATE TABLE utilisateurs (
     ville VARCHAR(100) NULL,
     ecole_id INT UNSIGNED NOT NULL,
     filiere VARCHAR(100) NULL,
-    promo ENUM('PeiP1', 'PeiP2', 'ET3', 'ET4', 'ET5', 'APP3', 'APP4', 'APP5', 'Alumni') ,
+    promo ENUM('PeiP1', 'PeiP2', 'ET3', 'ET4', 'ET5', 'APP3', 'APP4', 'APP5', 'Alumni', 'Non renseignée') NOT NULL DEFAULT 'Non renseignée',
     role ENUM('polyloveur', 'polypremium', 'polycupidon', 'polyadmin') NOT NULL DEFAULT 'polyloveur',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -40,4 +40,20 @@ CREATE TABLE photos (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_photo_utilisateur FOREIGN KEY (utilisateur_numero) REFERENCES utilisateurs(numero_etudiant) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE interets (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    intitule VARCHAR(100) NOT NULL UNIQUE,
+    icone VARCHAR(10) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE utilisateur_interets (
+    utilisateur_numero VARCHAR(20) NOT NULL,
+    interet_id INT UNSIGNED NOT NULL,
+    PRIMARY KEY (utilisateur_numero, interet_id),
+    CONSTRAINT fk_ui_utilisateur 
+        FOREIGN KEY (utilisateur_numero) REFERENCES utilisateurs(numero_etudiant) ON DELETE CASCADE,
+    CONSTRAINT fk_ui_interet 
+        FOREIGN KEY (interet_id) REFERENCES interets(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
