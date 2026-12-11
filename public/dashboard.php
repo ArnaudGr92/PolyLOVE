@@ -15,16 +15,54 @@ $bdd = mysqli_connect($host, $user, $pass, $base);
 if (!$bdd) {
     die('Echec de connexion au serveur de base de données: ' . mysqli_connect_error() . ' ' . mysqli_connect_errno());
 }
-mysqli_set_charset($bdd, "utf8");
+mysqli_set_charset($bdd, "utf8mb4");
 
-// Nombre d'étudiants inscrits
+function resolvePhotoUrl(?string $photoPath, string $fallback = 'images/anonymous_user.png'): string
+{
+    $photoPath = trim((string) $photoPath);
+    if ($photoPath === '') {
+        return $fallback;
+    }
+    if (preg_match('#^(https?://|/|uploads/|images/|img/)#i', $photoPath)) {
+        return ltrim($photoPath, '/');
+    }
+    return 'uploads/profil/' . $photoPath;
+}
+
+// 1. Nombre d'étudiants inscrits
 $nbEtudiants = 0;
 $resEtudiants = mysqli_query($bdd, "SELECT COUNT(*) AS total FROM utilisateurs WHERE role != 'polyadmin' OR role IS NULL");
 if ($resEtudiants && $row = mysqli_fetch_assoc($resEtudiants)) {
     $nbEtudiants = (int) $row['total'];
 }
 
-// Répartition par école (si table ecoles(id, nom) et colonne ecole_id existent)
+// 2. Nombre de PolyMatchs (PolyCœurs mutuels)
+$nbMatchs = 0;
+$sqlMatchs = "SELECT COUNT(*) AS total
+              FROM interactions i1
+              INNER JOIN interactions i2
+                  ON i1.utilisateur_source = i2.utilisateur_cible
+                 AND i1.utilisateur_cible = i2.utilisateur_source
+              WHERE i1.est_polyCoeur = 1
+                AND i2.est_polyCoeur = 1
+                AND i1.utilisateur_source < i1.utilisateur_cible";
+$resMatchs = mysqli_query($bdd, $sqlMatchs);
+if ($resMatchs && $row = mysqli_fetch_assoc($resMatchs)) {
+    $nbMatchs = (int) $row['total'];
+}
+
+// 3. Nombre de PolyCœurs aujourd'hui
+$nbCoeursAujourdHui = 0;
+$sqlCoeursJour = "SELECT COUNT(*) AS total
+                  FROM interactions
+                  WHERE est_polyCoeur = 1
+                    AND DATE(created_at) = CURDATE()";
+$resCoeursJour = mysqli_query($bdd, $sqlCoeursJour);
+if ($resCoeursJour && $row = mysqli_fetch_assoc($resCoeursJour)) {
+    $nbCoeursAujourdHui = (int) $row['total'];
+}
+
+// 4. Répartition par école Polytech
 $repartitionEcole = [];
 $totalEcole = 0;
 $resEcole = mysqli_query(
@@ -44,11 +82,46 @@ if ($resEcole) {
     }
 }
 
+// 5. Polypopular du jour (le plus de PolyCœurs reçus aujourd'hui)
+$polypopular = null;
+$sqlPop = "SELECT u.numero_etudiant, u.prenom, u.nom, u.bio, u.photo_profil, e.nom AS ecole_nom,
+                  (SELECT p.chemin_fichier
+                   FROM photos p
+                   WHERE p.utilisateur_numero = u.numero_etudiant
+                   ORDER BY p.est_principale DESC, p.ordre ASC, p.id ASC
+                   LIMIT 1) AS photo_galerie,
+                  COUNT(i.id) AS nb_coeurs
+           FROM interactions i
+           INNER JOIN utilisateurs u ON i.utilisateur_cible = u.numero_etudiant
+           LEFT JOIN ecoles e ON u.ecole_id = e.id
+           WHERE i.est_polyCoeur = 1
+             AND DATE(i.created_at) = CURDATE()
+           GROUP BY u.numero_etudiant, u.prenom, u.nom, u.bio, u.photo_profil, e.nom
+           ORDER BY nb_coeurs DESC, u.prenom ASC
+           LIMIT 1";
+$resPop = mysqli_query($bdd, $sqlPop);
+if ($resPop && $rowPop = mysqli_fetch_assoc($resPop)) {
+    $polypopular = $rowPop;
+}
+
 $prenomAdmin = htmlspecialchars($_SESSION['prenom'] ?? 'Admin', ENT_QUOTES, 'UTF-8');
 $nomAdmin = htmlspecialchars($_SESSION['nom'] ?? 'PolyLOVE', ENT_QUOTES, 'UTF-8');
-$nbCoeursJourPolypopular = 0;
-$bioPolypopular = "Le Polyloveur ayant reçu le plus de Polycoeurs du jour.";
+$photoAdminUrl = htmlspecialchars(resolvePhotoUrl($_SESSION['photo_profil'] ?? null), ENT_QUOTES, 'UTF-8');
 
+if ($polypopular) {
+    $nomCompletPop = trim(($polypopular['prenom'] ?? '') . ' ' . ($polypopular['nom'] ?? ''));
+    $bioPolypopular = trim((string) ($polypopular['bio'] ?? '')) !== ''
+        ? $polypopular['bio']
+        : "Aucune bio renseignée pour ce profil.";
+    $nbCoeursJourPolypopular = (int) ($polypopular['nb_coeurs'] ?? 0);
+    $rawPhotoPop = !empty($polypopular['photo_profil']) ? $polypopular['photo_profil'] : ($polypopular['photo_galerie'] ?? null);
+    $photoPolypopularUrl = htmlspecialchars(resolvePhotoUrl($rawPhotoPop), ENT_QUOTES, 'UTF-8');
+} else {
+    $nomCompletPop = "Aucun Polypopular";
+    $bioPolypopular = "Aucun PolyCœur reçu aujourd'hui pour le moment.";
+    $nbCoeursJourPolypopular = 0;
+    $photoPolypopularUrl = "images/anonymous_user.png";
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -98,8 +171,8 @@ $bioPolypopular = "Le Polyloveur ayant reçu le plus de Polycoeurs du jour.";
 
         <div class="mt-auto pt-3 border-top d-none d-md-block">
             <div class="d-flex align-items-center gap-3">
-                <img src="images/anonymous_user.png"
-                     alt="Photo admin" class="avatar avatar-sm">
+                <img src="<?= $photoAdminUrl ?>"
+                     alt="Photo admin" class="avatar avatar-sm object-fit-cover">
                 <div>
                     <strong class="d-block small"><?= $prenomAdmin . ' ' . $nomAdmin ?></strong>
                     <span class="text-muted-custom" style="font-size: 11px;">Modération</span>
@@ -138,16 +211,16 @@ $bioPolypopular = "Le Polyloveur ayant reçu le plus de Polycoeurs du jour.";
                 <div class="col-md-4">
                     <div class="card p-4 h-100">
                         <span class="text-muted-custom small">Matchs créés</span>
-                        <div class="fs-2 fw-bolder text-pink my-1">0</div>
-                        <small class="text-muted-custom">À relier à ta table matchs</small>
+                        <div class="fs-2 fw-bolder text-pink my-1"><?= number_format($nbMatchs, 0, ',', ' ') ?></div>
+                        <small class="text-muted-custom">PolyCœurs mutuels</small>
                     </div>
                 </div>
 
                 <div class="col-md-4">
                     <div class="card p-4 h-100">
                         <span class="text-muted-custom small">PolyCœurs aujourd'hui</span>
-                        <div class="fs-2 fw-bolder text-pink my-1">0</div>
-                        <small class="text-muted-custom">À relier à ta table likes</small>
+                        <div class="fs-2 fw-bolder text-pink my-1"><?= number_format($nbCoeursAujourdHui, 0, ',', ' ') ?></div>
+                        <small class="text-muted-custom">Interactions du jour</small>
                     </div>
                 </div>
             </section>
@@ -183,15 +256,15 @@ $bioPolypopular = "Le Polyloveur ayant reçu le plus de Polycoeurs du jour.";
                         <h3 class="h5 fw-bold mb-0">PolyPopular du jour</h3>
 
                         <!-- Conteneur rose : photo à gauche + rectangle blanc à droite -->
-                        <div class="p-3 rounded-4 d-flex align-items-center gap-3">
-                            <img src="images/anonymous_user.png"
+                        <div class="p-3 rounded-4 d-flex align-items-center gap-3" style="background-color: var(--bg-tint);">
+                            <img src="<?= $photoPolypopularUrl ?>"
                                  alt="Photo du Polypopular"
                                  class="rounded-circle object-fit-cover flex-shrink-0"
                                  style="width: 60px; height: 60px;">
 
                             <div class="p-3 rounded-4 border flex-grow-1" style="background-color: #FFFBFD;">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <strong class="small">Profil du Polypopular</strong>
+                                <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                                    <strong class="small"><?= htmlspecialchars($nomCompletPop, ENT_QUOTES, 'UTF-8') ?></strong>
                                     <span class="badge rounded-pill text-bg-success">Polyloveur</span>
                                 </div>
                                 <p class="small text-muted-custom mb-0">
