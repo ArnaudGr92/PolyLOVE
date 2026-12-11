@@ -46,6 +46,9 @@ if ($resEcole) {
 
 $prenomAdmin = htmlspecialchars($_SESSION['prenom'] ?? 'Admin', ENT_QUOTES, 'UTF-8');
 $nomAdmin = htmlspecialchars($_SESSION['nom'] ?? 'PolyLOVE', ENT_QUOTES, 'UTF-8');
+$nbCoeursJourPolypopular = 0;
+$bioPolypopular = "Le Polyloveur ayant reçu le plus de Polycoeurs du jour.";
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -95,7 +98,7 @@ $nomAdmin = htmlspecialchars($_SESSION['nom'] ?? 'PolyLOVE', ENT_QUOTES, 'UTF-8'
 
         <div class="mt-auto pt-3 border-top d-none d-md-block">
             <div class="d-flex align-items-center gap-3">
-                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"
+                <img src="images/anonymous_user.png"
                      alt="Photo admin" class="avatar avatar-sm">
                 <div>
                     <strong class="d-block small"><?= $prenomAdmin . ' ' . $nomAdmin ?></strong>
@@ -122,9 +125,9 @@ $nomAdmin = htmlspecialchars($_SESSION['nom'] ?? 'PolyLOVE', ENT_QUOTES, 'UTF-8'
                 </span>
             </header>
 
-            <!-- 4 CARTES KPI -->
+            <!-- 3 CARTES KPI -->
             <section class="row g-4 mb-4">
-                <div class="col-sm-6 col-xl-3">
+                <div class="col-md-4">
                     <div class="card p-4 h-100">
                         <span class="text-muted-custom small">Étudiants inscrits</span>
                         <div class="fs-2 fw-bolder text-pink my-1"><?= number_format($nbEtudiants, 0, ',', ' ') ?></div>
@@ -132,32 +135,24 @@ $nomAdmin = htmlspecialchars($_SESSION['nom'] ?? 'PolyLOVE', ENT_QUOTES, 'UTF-8'
                     </div>
                 </div>
 
-                <div class="col-sm-6 col-xl-3">
+                <div class="col-md-4">
                     <div class="card p-4 h-100">
                         <span class="text-muted-custom small">Matchs créés</span>
-                        <div class="fs-2 fw-bolder text-pink my-1">386</div>
+                        <div class="fs-2 fw-bolder text-pink my-1">0</div>
                         <small class="text-muted-custom">À relier à ta table matchs</small>
                     </div>
                 </div>
 
-                <div class="col-sm-6 col-xl-3">
+                <div class="col-md-4">
                     <div class="card p-4 h-100">
                         <span class="text-muted-custom small">PolyCœurs aujourd'hui</span>
-                        <div class="fs-2 fw-bolder text-pink my-1">512</div>
+                        <div class="fs-2 fw-bolder text-pink my-1">0</div>
                         <small class="text-muted-custom">À relier à ta table likes</small>
-                    </div>
-                </div>
-
-                <div class="col-sm-6 col-xl-3">
-                    <div class="card p-4 h-100">
-                        <span class="text-muted-custom small">Comptes en attente</span>
-                        <div class="fs-2 fw-bolder text-pink my-1">7</div>
-                        <small class="text-muted-custom">Vérification n° étudiant</small>
                     </div>
                 </div>
             </section>
 
-            <!-- RÉPARTITION PAR ÉCOLE & MODÉRATION -->
+            <!-- RÉPARTITION PAR ÉCOLE & POLYPOPULAR DU JOUR -->
             <div class="row g-4">
 
                 <div class="col-lg-7">
@@ -184,33 +179,35 @@ $nomAdmin = htmlspecialchars($_SESSION['nom'] ?? 'PolyLOVE', ENT_QUOTES, 'UTF-8'
                 </div>
 
                 <div class="col-lg-5">
-                    <div class="card p-4 h-100 d-flex flex-column">
-                        <h3 class="h5 fw-bold mb-3">⚠️ À traiter</h3>
+                    <div class="card p-4 h-100 d-flex flex-column gap-3">
+                        <h3 class="h5 fw-bold mb-0">PolyPopular du jour</h3>
 
-                        <div class="d-flex flex-column gap-3 mb-4">
-                            <div class="p-3 rounded-4 border" style="background-color: #FFFBFD;">
+                        <!-- Conteneur rose : photo à gauche + rectangle blanc à droite -->
+                        <div class="p-3 rounded-4 d-flex align-items-center gap-3">
+                            <img src="images/anonymous_user.png"
+                                 alt="Photo du Polypopular"
+                                 class="rounded-circle object-fit-cover flex-shrink-0"
+                                 style="width: 60px; height: 60px;">
+
+                            <div class="p-3 rounded-4 border flex-grow-1" style="background-color: #FFFBFD;">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <strong class="small">Signalement profil</strong>
-                                    <span class="badge rounded-pill text-bg-warning">À vérifier</span>
+                                    <strong class="small">Profil du Polypopular</strong>
+                                    <span class="badge rounded-pill text-bg-success">Polyloveur</span>
                                 </div>
                                 <p class="small text-muted-custom mb-0">
-                                    Bio inappropriée signalée sur un compte étudiant.
-                                </p>
-                            </div>
-
-                            <div class="p-3 rounded-4 border" style="background-color: #FFFBFD;">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <strong class="small">Numéros étudiants</strong>
-                                    <span class="badge rounded-pill" style="background-color: var(--bg-tint); color: var(--pink-dark);">En attente</span>
-                                </div>
-                                <p class="small text-muted-custom mb-0">
-                                    Nouvelles inscriptions à valider pour l'accès complet.
+                                    <?= htmlspecialchars($bioPolypopular, ENT_QUOTES, 'UTF-8') ?>
                                 </p>
                             </div>
                         </div>
 
-                        <a href="utilisateurs.php" class="btn btn-pink w-100 mt-auto py-2">
-                            Gérer les utilisateurs →
+                        <!-- Nombre de PolyCœurs du jour en dessous des deux -->
+                        <div class="d-flex justify-content-between align-items-center px-3 py-2 rounded-4 border mb-3" style="background-color: #FFFBFD;">
+                            <span class="small text-muted-custom fw-semibold">PolyCœurs reçus aujourd'hui</span>
+                            <span class="fw-bolder fs-5 text-pink">♥ <?= (int) $nbCoeursJourPolypopular ?></span>
+                        </div>
+
+                        <a href="utilisateurs.php" class="btn btn-pink w-100 py-2">
+                            Rechercher Profil →
                         </a>
                     </div>
                 </div>
