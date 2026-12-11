@@ -151,3 +151,102 @@ INSERT IGNORE INTO utilisateur_interets (utilisateur_numero, interet_id) VALUES
 ('20260010', 2), ('20260010', 3), ('20260010', 5),
 ('20260011', 1), ('20260011', 6), ('20260011', 8),
 ('20260012', 2), ('20260012', 5), ('20260012', 7), ('20260012', 10);
+
+
+
+
+
+
+
+INSERT INTO utilisateurs (
+    numero_etudiant, password, prenom, nom, date_naissance,
+    genre, genre_recherche, bio, ville, ecole_id,
+    filiere, photo_profil, promo, role, est_complet
+) VALUES
+(
+    '20260013', 'test1234', 'Clara', 'Rousseau', '2005-06-14',
+    'femme', 'homme',
+    'Passionnée de pâtisserie et de balades en forêt, toujours partante pour un brunch le dimanche.',
+    'Orsay', 14, 'Matériaux', NULL, 'ET3', 'polyloveur', TRUE
+),
+(
+    '20260014', 'test1234', 'Julien', 'Bernard', '2004-11-28',
+    'homme', 'femme',
+    'Supporter de l''OM, fan de foot et de bonnes adresses food sur le Vieux-Port.',
+    'Marseille', 8, 'Génie Industriel', NULL, 'ET4', 'polyloveur', TRUE
+),
+(
+    '20260015', 'test1234', 'Zoé', 'Martin', '2006-02-09',
+    'femme', 'homme',
+    'Entre les cours de bio et mes séances d''escalade, j''adore prendre des photos argentiques.',
+    'Angers', 1, 'Génie Biologique et Santé', NULL, 'PeiP2', 'polypremium', TRUE
+),
+(
+    '20260016', 'test1234', 'Romain', 'Durand', '2003-08-03',
+    'homme', 'tous',
+    'Codeur nocturne, fan de jeux de société et toujours prêt pour un tournoi Mario Kart.',
+    'Dijon', 4, 'Informatique et Électronique', NULL, 'ET5', 'polyloveur', TRUE
+),
+(
+    '20260017', 'test1234', 'Emma', 'Blanc', '2005-12-21',
+    'femme', 'tous',
+    'En alternance à Nancy ! J''aime les festivals, les expos et tester tous les cafés de la ville.',
+    'Nancy', 10, 'Management Opérationnel', NULL, 'APP3', 'polyloveur', TRUE
+),
+(
+    '20260018', 'test1234', 'Théo', 'Leroy', '2006-04-17',
+    'homme', 'femme',
+    'Amateur de trail et de snowboard, je cherche quelqu''un pour partager des week-ends sportifs.',
+    'Orléans', 13, 'Technologies pour l''Énergie', NULL, 'PeiP2', 'polyloveur', TRUE
+),
+(
+    '20260019', 'test1234', 'Juliette', 'Simon', '2004-03-30',
+    'femme', 'homme',
+    'Développeuse full-stack à Lyon, fan de voyages improvisés et de cuisine italienne.',
+    'Lyon', 7, 'Informatique', NULL, 'ET4', 'polycupidon', TRUE
+),
+(
+    '20260020', 'test1234', 'Maxime', 'Garcia', '2005-09-11',
+    'homme', 'homme',
+    'Grand amateur de romans policiers, de musique indie et de bons petits plats maison.',
+    'Paris', 15, 'Agroalimentaire', NULL, 'ET3', 'polyloveur', TRUE
+),
+(
+    '20260021', 'test1234', 'Lina', 'Messaoudi', '2007-01-25',
+    'femme', 'homme',
+    'Fraîchement arrivée en PeiP1 à Saclay, j''adore les soirées étudiantes, les concerts et les chiens.',
+    'Palaiseau', 14, 'Parcours préparatoire', NULL, 'PeiP1', 'polyloveur', TRUE
+),
+(
+    '20260022', 'test1234', 'Arthur', 'Vincent', '2003-05-07',
+    'homme', 'femme',
+    'Alternant en dernière année, fan de foot, de running et de road-trips en Europe.',
+    'Nantes', 11, 'Génie Électrique', NULL, 'APP5', 'polypremium', TRUE
+),
+(
+    '20260023', 'test1234', 'Océane', 'Muller', '2005-07-15',
+    'femme', 'femme',
+    'Passionnée de montagne, de photo nature et engagée dans plusieurs assos étudiantes.',
+    'Grenoble', 5, 'Prévention des Risques', NULL, 'ET3', 'polyloveur', TRUE
+),
+(
+    '20260024', 'test1234', 'Gabriel', 'Faure', '2002-10-19',
+    'homme', 'tous',
+    'Diplômé de Montpellier, toujours dans le coin pour du ski l''hiver et des soirées jeux.',
+    'Montpellier', 9, 'Eau et Génie Civil', NULL, 'Alumni', 'polyloveur', TRUE
+);
+
+
+INSERT IGNORE INTO utilisateur_interets (utilisateur_numero, interet_id) VALUES
+('20260013', 4), ('20260013', 12), ('20260013', 16), ('20260013', 20), ('20260013', 23),
+('20260014', 1), ('20260014', 2), ('20260014', 17), ('20260014', 18),
+('20260015', 5), ('20260015', 8), ('20260015', 13), ('20260015', 21),
+('20260016', 10), ('20260016', 11), ('20260016', 19), ('20260016', 24),
+('20260017', 9), ('20260017', 14), ('20260017', 15), ('20260017', 20), ('20260017', 22),
+('20260018', 3), ('20260018', 6), ('20260018', 7), ('20260018', 10),
+('20260019', 11), ('20260019', 15), ('20260019', 16), ('20260019', 24),
+('20260020', 8), ('20260020', 12), ('20260020', 17), ('20260020', 20),
+('20260021', 7), ('20260021', 9), ('20260021', 18), ('20260021', 23),
+('20260022', 1), ('20260022', 3), ('20260022', 11), ('20260022', 15),
+('20260023', 4), ('20260023', 5), ('20260023', 13), ('20260023', 21), ('20260023', 22),
+('20260024', 2), ('20260024', 6), ('20260024', 16), ('20260024', 19);

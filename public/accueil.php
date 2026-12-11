@@ -122,6 +122,20 @@ if ($isComplet) {
     ");
         $interetsCandidat = $resInt ? mysqli_fetch_all($resInt, MYSQLI_ASSOC) : [];
     }
+
+    //On compte le nombre de coeur restant 
+    $requete_coeur = "
+    SELECT COUNT(*) AS nb_polycoeurs 
+    FROM interactions 
+    WHERE utilisateur_source = '$numSql' 
+      AND est_polyCoeur = 1 
+      AND DATE(created_at) = CURDATE()
+";
+
+    $resCoeur = mysqli_query($bdd, $requete_coeur);
+    $rowCoeur = $resCoeur ? mysqli_fetch_assoc($resCoeur) : null;
+
+    $nbPolycoeursAujourdhui = 5 - (int) ($rowCoeur['nb_polycoeurs'] ?? 0);
 }
 
 
@@ -256,7 +270,7 @@ if ($isComplet) {
                     </div>
                 </header>
 
-                <?php if ($isComplet): ?>
+                <?php if ($isComplet && $nbPolycoeursAujourdhui > 0): ?>
 
                     <!-- GRILLE PRINCIPALE -->
                     <div class="row g-4">
@@ -340,7 +354,7 @@ if ($isComplet) {
                                 <div class="d-flex align-items-center gap-3 mb-2">
                                     <span class="fs-2 text-pink">♥</span>
                                     <div>
-                                        <div class="fs-3 fw-bolder text-pink lh-1" id="heartCount">5</div>
+                                        <div class="fs-3 fw-bolder text-pink lh-1" id="heartCount"><?php echo $nbPolycoeursAujourdhui ?? 'BUG'; ?></div>
                                         <small class="text-muted-custom">PolyCœurs disponibles aujourd'hui</small>
                                     </div>
                                 </div>
@@ -406,6 +420,33 @@ if ($isComplet) {
 
                 <?php endif; ?>
 
+                <?php if ($isComplet && $nbPolycoeursAujourdhui <= 0): ?>
+                    <div class="card profile-card border-0 rounded-4 p-4 ms-0 me-auto" style="max-width: 480px;">
+                        <div class="card-body p-2">
+                            <div class="display-5 mb-3">💔</div>
+                            <h2 class="h4 fw-bolder text-prune mb-2">Plus de PolyCœurs disponibles</h2>
+                            <p class="text-muted-custom small lh-lg mb-4">
+                                Tu as utilisé tous tes PolyCœurs pour aujourd'hui. Reviens demain pour découvrir de nouveaux profils !
+                            </p>
+                        </div>
+                    </div>
+                    <!-- PREMIUM -->
+                    <div class="card premium-banner p-4 mt-5 border-0 w-50">
+                        <h3 class="h6 fw-bold mb-2">💎 Passe à PolyPremium !</h3>
+                        <p class="small mb-2 opacity-90">
+                            Envie d'aller plus loin ? Découvre tous les avantages de PolyPremium :
+                        </p>
+                        <ul class="small ps-3 mb-3">
+                            <li>PolyCœurs illimités</li>
+                            <li>Découvre qui t'a liké</li>
+                            <li>Filtres supplémentaires</li>
+                        </ul>
+                        <a href="premium.html" class="btn bg-white text-pink w-100 py-2">
+                            Découvrir PolyPremium
+                        </a>
+                    </div>
+
+                <?php endif; ?>
             </div>
         </main>
 
