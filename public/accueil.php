@@ -47,11 +47,13 @@ if (!$bdd) {
     die('Echec de connexion au serveur de base de données: ' . mysqli_connect_error() . ' ' . mysqli_connect_errno());
 }
 
-mysqli_set_charset($bdd, 'utf8');
+mysqli_set_charset($bdd, 'utf8mb4');
 
 //On récupère les profils des autres utilisateurs non déjà vu
 $numSql = mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']);
 
+//Si l'utilisateur n'a pas complété son profil, il peut pas voir lesp rofils des autres
+$isComplet = $_SESSION['est_complet'] ?? false;
 
 //Requete pour récupérer un profil aléatoire à découvrir
 $sqlDecouvrir = "
@@ -83,42 +85,43 @@ $sqlDecouvrir = "
         ORDER BY RAND()
         LIMIT 1
 ";
+if ($isComplet) {
+    //echo $sqlDecouvrir;
+    $resCandidats = mysqli_query($bdd, $sqlDecouvrir);
 
-//echo $sqlDecouvrir;
-$resCandidats = mysqli_query($bdd, $sqlDecouvrir);
-
-if ($resCandidats === false) {
-    die("Erreur MySQL : " . mysqli_error($bdd));
-}
-
-$candidat = mysqli_fetch_assoc($resCandidats);
-
-if ($candidat === null) {
-    echo "Aucun profil à découvrir pour le moment. Reviens plus tard !";
-    exit;
-} else {
-
-    $cibleNum = mysqli_real_escape_string($bdd, $candidat['numero_etudiant']);
-
-    // Calcul de l'âge
-    $age = '';
-    if (!empty($candidat['date_naissance'])) {
-        $age = (new DateTime($candidat['date_naissance']))->diff(new DateTime())->y . ' ans';
+    if ($resCandidats === false) {
+        die("Erreur MySQL : " . mysqli_error($bdd));
     }
 
-    // Photo principale
-    $photoCandidat = !empty($candidat['photo_profil'])
-        ? '/uploads/profils/' . $candidat['photo_profil']
-        : '/images/anonymous_user.png';
+    $candidat = mysqli_fetch_assoc($resCandidats);
 
-    // Centres d'intérêt du candidat
-    $resInt = mysqli_query($bdd, "
+    if ($candidat === null) {
+        echo "Aucun profil à découvrir pour le moment. Reviens plus tard !";
+        exit;
+    } else {
+
+        $cibleNum = mysqli_real_escape_string($bdd, $candidat['numero_etudiant']);
+
+        // Calcul de l'âge
+        $age = '';
+        if (!empty($candidat['date_naissance'])) {
+            $age = (new DateTime($candidat['date_naissance']))->diff(new DateTime())->y . ' ans';
+        }
+
+        // Photo principale
+        $photoCandidat = !empty($candidat['photo_profil'])
+            ? '/uploads/profils/' . $candidat['photo_profil']
+            : '/images/anonymous_user.png';
+
+        // Centres d'intérêt du candidat
+        $resInt = mysqli_query($bdd, "
         SELECT i.intitule, i.icone 
         FROM utilisateur_interets ui 
         JOIN interets i ON i.id = ui.interet_id 
         WHERE ui.utilisateur_numero = '$cibleNum'
     ");
-    $interetsCandidat = $resInt ? mysqli_fetch_all($resInt, MYSQLI_ASSOC) : [];
+        $interetsCandidat = $resInt ? mysqli_fetch_all($resInt, MYSQLI_ASSOC) : [];
+    }
 }
 
 
@@ -195,11 +198,6 @@ if ($candidat === null) {
                 <a href="messages.html" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
                     <span>💬</span> <span>Messages</span>
                 </a>
-                <?php if ($roleUser === 'polyadmin'): ?>
-                    <a href="dashboard.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                        <span>🛡️</span> <span>Espace Admin</span>
-                    </a>
-                <?php endif; ?>
             </nav>
 
             <p class="text-uppercase fw-bold text-muted-custom small px-2 mb-2 d-none d-md-block" style="letter-spacing: 1px;">
@@ -237,9 +235,11 @@ if ($candidat === null) {
                 <!-- BARRE SUPÉRIEURE -->
                 <header class="d-flex justify-content-between align-items-center mb-4 pb-2">
                     <div>
-                        <h2 class="h3 fw-bolder mb-1">Découvrir</h2>
+                        <h1 class="h2 fw-bolder mb-1">
+                            Quel sera ton prochain <span class="text-pink">match ?</span>
+                        </h1>
                         <p class="text-muted-custom small mb-0">
-                            Fais de nouvelles rencontres au sein de Polytech ❤️
+                            Découvre les étudiants qui pourraient te correspondre.
                         </p>
                     </div>
 
@@ -256,12 +256,7 @@ if ($candidat === null) {
 
                 <!-- TITRE DU FEED -->
                 <section class="mb-4" id="decouvrir">
-                    <h1 class="h2 fw-bolder mb-1">
-                        Quel sera ton prochain <span class="text-pink">match ?</span>
-                    </h1>
-                    <p class="text-muted-custom small mb-0">
-                        Découvre les étudiants qui pourraient te correspondre.
-                    </p>
+
                 </section>
 
                 <!-- GRILLE PRINCIPALE -->
@@ -271,17 +266,31 @@ if ($candidat === null) {
                     <div class="col-lg-8">
                         <div class="card overflow-hidden mx-auto" style="max-width: 520px;" id="profileCard">
                             <div class="position-relative">
-                                <img src="" alt="Photo du profil" class="w-100 feed-photo d-block" id="profilePhoto">
+                                <img src="./images/cr7.jpg" alt="Photo du profil" class="w-100 feed-photo d-block" id="profilePhoto">
                                 <span class="badge rounded-pill bg-white text-pink position-absolute top-0 start-0 m-3 px-3 py-2 shadow-sm">
                                     ✨ Profil à découvrir
                                 </span>
                             </div>
 
                             <div class="card-body p-4">
-                                <h2 class="h4 fw-bolder mb-1" id="profileName"></h2>
-                                <p class="text-muted-custom small mb-3" id="profileLocation"></p>
-                                <p class="text-muted-custom small lh-lg mb-3" id="profileDescription"></p>
-                                <div class="d-flex flex-wrap gap-2" id="profileTags"></div>
+                                <h2 class="h4 fw-bolder mb-1" id="profileName">
+                                    <?= htmlspecialchars($candidat['prenom'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+                                    <?= htmlspecialchars($candidat['nom'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+                                    <?= !empty($age) ? '— ' . htmlspecialchars($age, ENT_QUOTES, 'UTF-8') : '' ?>
+                                </h2>
+                                <p class="text-muted-custom small mb-3" id="profileLocation">
+                                    <?= htmlspecialchars($candidat['ville'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+                                </p>
+                                <p class="text-muted-custom small lh-lg mb-3" id="profileDescription">
+                                    <?= htmlspecialchars($candidat['bio'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+                                </p>
+                                <div class="d-flex flex-wrap gap-2" id="profileTags">
+                                    <?php foreach ($interetsCandidat ?? [] as $interet): ?>
+                                        <span class="badge bg-light text-pink border border-pink">
+                                            <?= htmlspecialchars(($interet['icone'] ?? '') . ' ' . $interet['intitule'], ENT_QUOTES, 'UTF-8') ?>
+                                        </span>
+                                    <?php endforeach; ?>
+                                </div>
                             </div>
 
                             <div class="d-flex align-items-center justify-content-center gap-4 pb-4 pt-2">
@@ -385,110 +394,7 @@ if ($candidat === null) {
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        const profiles = <?= json_encode($profiles, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) ?>;
 
-        let currentProfile = 0;
-        let heartsRemaining = 5;
-        let views = 0;
-        let likesSent = 0;
-        let profilesPassed = 0;
-
-        const profileName = document.getElementById("profileName");
-        const profileLocation = document.getElementById("profileLocation");
-        const profileDescription = document.getElementById("profileDescription");
-        const profilePhoto = document.getElementById("profilePhoto");
-        const profileTags = document.getElementById("profileTags");
-
-        const heartCount = document.getElementById("heartCount");
-        const viewCount = document.getElementById("viewCount");
-        const sentCount = document.getElementById("sentCount");
-        const passCount = document.getElementById("passCount");
-
-        const profileCard = document.getElementById("profileCard");
-        const emptyMessage = document.getElementById("emptyMessage");
-        const passButton = document.getElementById("passButton");
-        const likeButton = document.getElementById("likeButton");
-
-        const toastEl = document.getElementById("liveToast");
-        const toastMessage = document.getElementById("toastMessage");
-        const bsToast = new bootstrap.Toast(toastEl, {
-            delay: 2500
-        });
-
-        function showToast(message) {
-            toastMessage.textContent = message;
-            bsToast.show();
-        }
-
-        function updateCounters() {
-            heartCount.textContent = heartsRemaining;
-            viewCount.textContent = views;
-            sentCount.textContent = likesSent;
-            passCount.textContent = profilesPassed;
-            likeButton.disabled = heartsRemaining <= 0;
-        }
-
-        function displayProfile() {
-            if (currentProfile >= profiles.length) {
-                profileCard.classList.add("d-none");
-                emptyMessage.classList.remove("d-none");
-                return;
-            }
-
-            const profile = profiles[currentProfile];
-            profileName.textContent = profile.name;
-            profileLocation.textContent = profile.location;
-            profileDescription.textContent = profile.description;
-            profilePhoto.src = profile.photo;
-
-            profileTags.innerHTML = "";
-            (profile.tags || []).forEach(tag => {
-                const span = document.createElement("span");
-                span.className = "badge rounded-pill px-3 py-2 fw-semibold";
-                span.style.backgroundColor = "var(--bg-tint)";
-                span.style.color = "var(--pink-dark)";
-                span.textContent = tag;
-                profileTags.appendChild(span);
-            });
-
-            views++;
-            updateCounters();
-        }
-
-        function nextProfile() {
-            currentProfile++;
-            displayProfile();
-        }
-
-        passButton.addEventListener("click", () => {
-            if (currentProfile >= profiles.length) return;
-            profilesPassed++;
-            updateCounters();
-            showToast("Profil passé 👋");
-            nextProfile();
-        });
-
-        likeButton.addEventListener("click", () => {
-            if (heartsRemaining <= 0) {
-                showToast("Tu n'as plus de PolyCœurs disponibles !");
-                return;
-            }
-            if (currentProfile >= profiles.length) return;
-            heartsRemaining--;
-            likesSent++;
-            updateCounters();
-            showToast("PolyCœur envoyé avec succès ! ❤️");
-            nextProfile();
-        });
-
-        document.getElementById("restartButton").addEventListener("click", () => {
-            currentProfile = 0;
-            emptyMessage.classList.add("d-none");
-            profileCard.classList.remove("d-none");
-            displayProfile();
-        });
-
-        displayProfile();
     </script>
 </body>
 

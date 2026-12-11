@@ -39,7 +39,8 @@ if (mysqli_num_rows($result) > 0) {
     $_SESSION['role'] = $user['role'];
     $_SESSION['prenom'] = $user['prenom'];
     $_SESSION['nom'] = $user['nom'];
-    // Dans public/action/traitementConnexion.php :
+    $_SESSION['est_complet'] = $user['est_complet'] ?? false;
+    
     if (!empty($user['photo_profil'])) {
         $_SESSION['path_img'] = '/uploads/profils/' . $user['photo_profil'];
     } else {

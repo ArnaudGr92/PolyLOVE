@@ -44,12 +44,15 @@
         $prenomUser = $user['prenom'];
         $nomUser = $user['nom'];
         $img_path =  $user['photo_profil'];
+        $estComplet = $user['est_complet'] ?? false;
     } else {
         die("Utilisateur non trouvé.");
     }
+    
     $_SESSION['prenom'] = $prenomUser;
     $_SESSION['nom'] = $nomUser;
     $_SESSION['path_img'] = $img_path;
+    $_SESSION['est_complet'] = $estComplet;
 
     if (!empty($user['photo_profil'])) {
         $_SESSION['path_img'] = '/uploads/profils/' . $user['photo_profil'];

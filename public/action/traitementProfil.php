@@ -28,6 +28,10 @@ if ($prenom === "" || $nom === "" || $date_naissance === "" || $ecole_id === "" 
     header('Location: ./../profil.php?erreur=champs');
     exit;
 }
+$isComplet = true;
+if($prenom === "" || $nom === "" || $date_naissance === "" || $ecole_id === "" || $genre === "" || $ville === "" || $filiere === "" || $promo === "" || $genre_recherche === "" || empty($interetsChoisis) || $bio === "") {
+    $isComplet = false;
+}
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
@@ -62,7 +66,7 @@ try {
     $query = "UPDATE utilisateurs 
               SET prenom='$prenom', nom='$nom', bio='$bio', date_naissance='$date_naissance', 
                   ville='$ville', ecole_id=$ecole_id, filiere='$filiere', promo='$promo', 
-                  genre='$genre', genre_recherche='$genre_recherche' 
+                  genre='$genre', genre_recherche='$genre_recherche', est_complet = " . ($isComplet ? '1' : '0') . "
               WHERE numero_etudiant='$numero_etudiant'";
     mysqli_query($bdd, $query);
 
