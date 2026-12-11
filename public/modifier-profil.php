@@ -111,10 +111,10 @@ if (mysqli_num_rows($result) > 0) {
             </p>
 
             <nav class="nav flex-row flex-md-column gap-1 overflow-x-auto flex-nowrap">
-                <a href="profil.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
+                <a href="profil.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2 active">
                     <span>👤</span> <span>Mon profil</span>
                 </a>
-                <a href="modifier-profil.php" class="nav-link active d-flex align-items-center gap-2 px-3 py-2">
+                <a href="modifier-profil.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
                     <span>⚙️</span> <span>Paramètres</span>
                 </a>
             </nav>
@@ -142,13 +142,13 @@ if (mysqli_num_rows($result) > 0) {
                     <h1 class="h2 fw-bolder mb-1">Modifier mon profil <span class="text-pink">✏️</span></h1>
                     <p class="text-muted-custom small mb-0">Mets à jour tes informations pour les autres PolyLoveurs.</p>
                 </div>
-                <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8') ?>"
+                <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8')   ?>"
                     alt="Mon profil" class="avatar avatar-md">
             </header>
 
             <form action="./action/traitementProfil.php" method="POST" enctype="multipart/form-data" class="card profile-card border-0 rounded-4 p-4 p-md-5 mx-auto">
 
-                <!-- 1. EN-TÊTE : Photo ronde + changement photo | Bouton retour à droite -->
+                <!-- 1. EN-TÊTE -->
                 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 pb-4 border-bottom border-pink-subtle">
                     <div class="d-flex align-items-center gap-3">
                         <img src="images/logo.png" alt="Photo de profil" height="88" class="profile-avatar rounded-circle">
@@ -167,13 +167,12 @@ if (mysqli_num_rows($result) > 0) {
                     </a>
                 </div>
 
-                <!-- 2. CORPS EN 2 COLONNES ÉQUILIBRÉES -->
+                <!-- 2. CORPS EN 2 COLONNES -->
                 <div class="row g-4 pt-4">
 
-                    <!-- Colonne gauche : Identité + À propos de moi + Centres d'intérêts -->
-                    <div class="col-12 col-md-6 d-flex flex-column">
+                    <!-- COLONNE GAUCHE (large) : Identité + Bio + Intérêts -->
+                    <div class="col-12 col-lg-7 d-flex flex-column">
 
-                        <!-- Prénom & Nom -->
                         <div class="pb-4 mb-4 border-bottom border-pink-subtle">
                             <h3 class="section-label mb-3">Identité</h3>
                             <div class="row g-2">
@@ -188,19 +187,22 @@ if (mysqli_num_rows($result) > 0) {
                             </div>
                         </div>
 
-                        <!-- Bio -->
                         <div class="pb-4 mb-4 border-bottom border-pink-subtle">
                             <label for="bio" class="section-label mb-2 d-block">À propos de moi</label>
-                            <textarea id="bio" name="bio" class="form-control rounded-3 text-prune lh-base" rows="4" placeholder="Parle un peu de toi, de tes passions, de ce que tu recherches..."><?php echo htmlspecialchars($bioUser, ENT_QUOTES, "UTF-8"); ?></textarea>
+                            <textarea id="bio" name="bio" class="form-control rounded-3 text-prune lh-base w-100" rows="5" placeholder="Parle un peu de toi, de tes passions, de ce que tu recherches..."><?php echo htmlspecialchars($bioUser, ENT_QUOTES, "UTF-8"); ?></textarea>
                         </div>
 
-                        <!-- Centres d'intérêts -->
                         <div>
-                            <h3 class="section-label mb-2">Mes centres d'intérêts</h3>
-                            <p class="text-muted-custom small mb-3">Clique pour sélectionner ou désélectionner tes passions.</p>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h3 class="section-label mb-0">Mes centres d'intérêts</h3>
+                                <span id="compteurInterets" class="badge bg-rose-clair text-rose-vif rounded-pill px-3 py-1 fw-semibold">
+                                    0 / 5
+                                </span>
+                            </div>
+                            <p class="text-muted-custom small mb-3">Clique pour sélectionner ou désélectionner tes passions (5 maximum).</p>
+
                             <div class="d-flex flex-wrap gap-2">
                                 <?php
-                                // 1. Récupérer les IDs des intérêts déjà choisis par l'utilisateur
                                 $interetsUser = [];
                                 $numEtu = mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']);
                                 $resUserInt = mysqli_query($bdd, "SELECT interet_id FROM utilisateur_interets WHERE utilisateur_numero = '$numEtu'");
@@ -210,7 +212,6 @@ if (mysqli_num_rows($result) > 0) {
                                     }
                                 }
 
-                                // 2. Afficher tous les intérêts disponibles
                                 $requete = "SELECT * FROM interets ORDER BY intitule ASC";
                                 $resultat = mysqli_query($bdd, $requete);
 
@@ -227,14 +228,14 @@ if (mysqli_num_rows($result) > 0) {
                                 } else {
                                     echo '<span class="text-muted-custom">Aucun centre d\'intérêt possible.</span>';
                                 }
-                                ?>  
-
+                                ?>
                             </div>
                         </div>
                     </div>
+                    <!-- FIN COLONNE GAUCHE -->
 
-                    <!-- Colonne droite : Encadré Informations -->
-                    <div class="col-12 col-md-6">
+                    <!-- COLONNE DROITE : Informations -->
+                    <div class="col-12 col-lg-5">
                         <div class="info-box rounded-4 p-3 p-md-4 h-100">
                             <h3 class="section-label mb-3">Informations</h3>
                             <ul class="list-unstyled mb-0 d-flex flex-column gap-3 small">
@@ -314,8 +315,10 @@ if (mysqli_num_rows($result) > 0) {
                             </ul>
                         </div>
                     </div>
+                    <!-- FIN COLONNE DROITE -->
 
                 </div>
+                <!-- FIN ROW -->
 
                 <!-- 3. PIED DE CARD : Boutons d'action -->
                 <div class="mt-4 pt-3 border-top border-pink-subtle d-flex flex-column flex-sm-row justify-content-end gap-2">
@@ -328,11 +331,41 @@ if (mysqli_num_rows($result) > 0) {
                 </div>
 
             </form>
-
         </main>
 
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const MAX_INTERETS = 5;
+            const checkboxes = document.querySelectorAll('input[name="interets[]"]');
+            const compteur = document.getElementById('compteurInterets');
+
+            function majLimiteInterets() {
+                const nbCoches = document.querySelectorAll('input[name="interets[]"]:checked').length;
+
+
+                compteur.textContent = `${nbCoches} / ${MAX_INTERETS}`;
+
+
+                checkboxes.forEach(cb => {
+                    if (!cb.checked) {
+                        cb.disabled = (nbCoches >= MAX_INTERETS);
+                    }
+                });
+            }
+
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', majLimiteInterets);
+            });
+
+            // Appliquer immédiatement au chargement de la page
+            majLimiteInterets();
+        });
+    </script>
+
+
 </body>
 
 </html>

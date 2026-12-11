@@ -56,4 +56,22 @@ CREATE TABLE utilisateur_interets (
         FOREIGN KEY (utilisateur_numero) REFERENCES utilisateurs(numero_etudiant) ON DELETE CASCADE,
     CONSTRAINT fk_ui_interet 
         FOREIGN KEY (interet_id) REFERENCES interets(id) ON DELETE CASCADE
+)   ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE interactions (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    utilisateur_source VARCHAR(20) NOT NULL,
+    utilisateur_cible VARCHAR(20) NOT NULL,
+    est_polyCoeur BOOLEAN, 
+    compatibilite TINYINT UNSIGNED NULL DEFAULT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    -- Empêche un utilisateur d'évaluer deux fois la même personne
+    UNIQUE KEY unique_interaction (utilisateur_source, utilisateur_cible),
+
+    CONSTRAINT fk_inter_source FOREIGN KEY (utilisateur_source)
+        REFERENCES utilisateurs(numero_etudiant) ON DELETE CASCADE,
+    CONSTRAINT fk_inter_cible FOREIGN KEY (utilisateur_cible)
+        REFERENCES utilisateurs(numero_etudiant) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

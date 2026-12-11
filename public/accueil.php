@@ -11,32 +11,6 @@ if (isset($_SESSION['role']) && $_SESSION['role'] === 'polyadmin') {
     exit;
 }
 
-$host = 'db';
-$user = 'app_user';
-$pass = 'app_password';
-$base = 'polymatch';
-
-$bdd = mysqli_connect($host, $user, $pass, $base);
-if (!$bdd) {
-    die('Echec de connexion au serveur de base de données: ' . mysqli_connect_error() . ' ' . mysqli_connect_errno());
-}
-mysqli_set_charset($bdd, 'utf8');
-
-$numEtudiantActuel = mysqli_real_escape_string($bdd, (string) $_SESSION['numero_etudiant']);
-
-// Récupération de l'utilisateur connecté depuis la BDD
-$currentUser = null;
-$resCurrent = mysqli_query($bdd, "SELECT * FROM utilisateurs WHERE numero_etudiant = '$numEtudiantActuel' LIMIT 1");
-if ($resCurrent && mysqli_num_rows($resCurrent) > 0) {
-    $currentUser = mysqli_fetch_assoc($resCurrent);
-}
-
-$prenomUser = htmlspecialchars($currentUser['prenom'] ?? ($_SESSION['prenom'] ?? ''), ENT_QUOTES, 'UTF-8');
-$nomUser = htmlspecialchars($currentUser['nom'] ?? ($_SESSION['nom'] ?? ''), ENT_QUOTES, 'UTF-8');
-$roleUser = htmlspecialchars($currentUser['role'] ?? ($_SESSION['role'] ?? 'etudiant'), ENT_QUOTES, 'UTF-8');
-
-$img_path = $_SESSION['path_img'] ?? '/images/anonymous_user.png';
-
 function calculerAge(?string $dateNaissance): ?int {
     if (empty($dateNaissance) || $dateNaissance === '0000-00-00') {
         return null;
@@ -53,67 +27,99 @@ function calculerAge(?string $dateNaissance): ?int {
     }
 }
 
-// Récupération des autres profils depuis la BDD
-$profiles = [];
-$queryProfiles = "SELECT u.*, e.nom AS ecole_nom
-                  FROM utilisateurs u
-                  LEFT JOIN ecoles e ON u.ecole_id = e.id
-                  WHERE u.numero_etudiant != '$numEtudiantActuel'";
-$resProfiles = mysqli_query($bdd, $queryProfiles);
+//SESSION 
 
-if ($resProfiles === false) {
-    $resProfiles = mysqli_query(
-        $bdd,
-        "SELECT * FROM utilisateurs WHERE numero_etudiant != '$numEtudiantActuel'"
-    );
+$prenomUser = $_SESSION['prenom'];
+$nomUser = $_SESSION['nom'];
+$roleUser = $_SESSION['role'] ?? ''; 
+$img_path = $_SESSION['path_img'] ?? '/images/anonymous_user.png';
+
+
+//BDD connexion
+$host = 'db';
+$user = 'app_user';
+$pass = 'app_password';
+$base = 'polymatch';
+
+$bdd = mysqli_connect($host, $user, $pass, $base);
+if (!$bdd) {
+    die('Echec de connexion au serveur de base de données: ' . mysqli_connect_error() . ' ' . mysqli_connect_errno());
 }
 
-if ($resProfiles) {
-    while ($row = mysqli_fetch_assoc($resProfiles)) {
-        $age = calculerAge($row['date_naissance'] ?? null);
-        $prenom = trim((string) ($row['prenom'] ?? ''));
-        $nom = trim((string) ($row['nom'] ?? ''));
-        $nomComplet = trim($prenom . ' ' . $nom);
-        if ($nomComplet === '') {
-            $nomComplet = 'Étudiant #' . ($row['numero_etudiant'] ?? '');
-        }
-        $titreProfil = $age !== null ? ($nomComplet . ', ' . $age . ' ans') : $nomComplet;
+mysqli_set_charset($bdd, 'utf8');
 
-        $ecoleLabel = !empty($row['ecole_nom'])
-            ? $row['ecole_nom']
-            : (!empty($row['ecole_id']) ? ('École #' . $row['ecole_id']) : '');
+//On récupère les profils des autres utilisateurs non déjà vu
 
-        $lieuLabel = !empty($row['ville']) ? ('📍 ' . $row['ville']) : '';
-        $sousTitre = trim(implode(' • ', array_filter([$ecoleLabel, $lieuLabel])));
+$numSql = mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']);
 
-        $bio = trim((string) ($row['bio'] ?? $row['description'] ?? ''));
-        $photo = !empty($row['photo'])
-            ? $row['photo']
-            : 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=900';
+$sqlDecouvrir = "
+    SELECT 
+        u.numero_etudiant,
+        u.prenom,
+        u.nom,
+        u.date_naissance,
+        u.ville,
+        u.filiere,
+        u.promo,
+        u.bio,
+        u.photo_profil,
+        e.nom AS ecole_nom
+    FROM utilisateurs u
 
-        $tags = [];
-        if (!empty($row['genre'])) {
-            $tags[] = (string) $row['genre'];
-        }
-        if (!empty($row['centres_interet'])) {
-            foreach (explode(',', (string) $row['centres_interet']) as $t) {
-                $tClean = trim($t);
-                if ($tClean !== '') {
-                    $tags[] = $tClean;
-                }
-            }
-        }
+    JOIN utilisateurs moi 
+        ON moi.numero_etudiant = '$numSql'
+    LEFT JOIN ecoles e 
+        ON u.ecole_id = e.id
+    -- Vérifier si une interaction existe déjà de moi vers ce candidat
+    LEFT JOIN interactions i 
+        ON i.utilisateur_source = moi.numero_etudiant 
+        AND i.utilisateur_cible = u.numero_etudiant
+    WHERE u.numero_etudiant != moi.numero_etudiant
+      AND i.id IS NULL
+      AND (moi.genre_recherche = 'Tous' OR u.genre = moi.genre_recherche)
+      AND (u.genre_recherche = 'Tous' OR u.genre_recherche = moi.genre)
+      AND u.role='polyloveur'
 
-        $profiles[] = [
-            'numero_etudiant' => (string) ($row['numero_etudiant'] ?? ''),
-            'name' => $titreProfil,
-            'location' => $sousTitre,
-            'description' => $bio,
-            'photo' => $photo,
-            'tags' => $tags,
-        ];
+    ORDER BY RAND()
+    LIMIT 1
+";
+echo $sqlDecouvrir;
+$resCandidats = mysqli_query($bdd, $sqlDecouvrir);
+$candidats = $resCandidats ? mysqli_fetch_all($resCandidats, MYSQLI_ASSOC) : [];
+
+$resCandidat = mysqli_query($bdd, $sqlDecouvrir);
+$candidat = $resCandidat ? mysqli_fetch_assoc($resCandidat) : null;
+
+if ($candidats == null || count($candidats) === 0) {
+    echo "Aucun profil à découvrir pour le moment. Reviens plus tard !";
+    exit;
+}
+else {
+
+    $cibleNum = mysqli_real_escape_string($bdd, $candidat['numero_etudiant']);
+
+    // Calcul de l'âge
+    $age = '';
+    if (!empty($candidat['date_naissance'])) {
+        $age = (new DateTime($candidat['date_naissance']))->diff(new DateTime())->y . ' ans';
     }
+
+    // Photo principale
+    $photoCandidat = !empty($candidat['photo_profil'])
+        ? '/uploads/profils/' . $candidat['photo_profil']
+        : '/images/anonymous_user.png';
+
+    // Centres d'intérêt du candidat
+    $resInt = mysqli_query($bdd, "
+        SELECT i.intitule, i.icone 
+        FROM utilisateur_interets ui 
+        JOIN interets i ON i.id = ui.interet_id 
+        WHERE ui.utilisateur_numero = '$cibleNum'
+    ");
+    $interetsCandidat = $resInt ? mysqli_fetch_all($resInt, MYSQLI_ASSOC) : [];
 }
+
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">

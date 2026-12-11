@@ -20,7 +20,8 @@ INSERT INTO ecoles (nom, ville, logo) VALUES
 
 INSERT INTO utilisateurs (numero_etudiant, password, prenom, nom, date_naissance, genre, ecole_id, role) VALUES
 ('123456789', 'admin123', 'Arnaud', 'Admin', '2006-03-13', 'homme', 14, 'polyadmin'),
-('12345678', 'arnaudgrand', 'Arnaud', 'Grandchamp', '2006-03-13', 'homme', 14, 'polyloveur'); ;
+('12345678', 'arnaudgrand', 'Arnaud', 'Grandchamp', '2006-03-13', 'homme', 14, 'polyloveur');
+
 
 
 INSERT INTO interets (intitule, icone) VALUES
@@ -55,3 +56,98 @@ INSERT INTO interets (intitule, icone) VALUES
 ('Bénévolat', '🤝'),
 ('Animaux', '🐶'),
 ('Humour & Second degré', '😂');
+
+
+--Utilisateur fictif : 
+
+INSERT INTO utilisateurs (
+    numero_etudiant, password, prenom, nom, date_naissance,
+    genre, genre_recherche, bio, ville, ecole_id,
+    filiere, photo_profil, promo, role
+) VALUES
+(
+    '20260001', 'test1234', 'Camille', 'Laurent', '2005-04-12',
+    'femme', 'homme',
+    'Étudiante en informatique à Saclay, fan de rando et de café filtre. Toujours partante pour un ciné ou un verre après les cours.',
+    'Orsay', 14, 'Informatique', NULL, 'ET3', 'polyloveur'
+),
+(
+    '20260002', 'test1234', 'Lucas', 'Moreau', '2004-09-23',
+    'homme', 'femme',
+    'Entre deux TP de mécanique et les soirées BDE, je cherche quelqu''un pour tester toutes les pizzerias de Lyon.',
+    'Villeurbanne', 7, 'Mécanique', NULL, 'ET4', 'polypremium'
+),
+(
+    '20260003', 'test1234', 'Inès', 'Benali', '2006-01-18',
+    'femme', 'tous',
+    'En alternance cette année ! J''aime les expos, le badminton et les week-ends improvisés au bord de la mer.',
+    'Montpellier', 9, 'Biotechnologies', NULL, 'APP3', 'polyloveur'
+),
+(
+    '20260004', 'test1234', 'Thomas', 'Dubois', '2006-11-05',
+    'homme', 'femme',
+    'PeiP2 motivé mais souvent à la bourre. Fan de basket, de jeux vidéo et de séries SF.',
+    'Nantes', 11, 'Parcours préparatoire', NULL, 'PeiP2', 'polyloveur'
+),
+(
+    '20260005', 'test1234', 'Chloé', 'Mercier', '2004-07-30',
+    'femme', 'homme',
+    'Team escalade le mardi, soirée jeux de société le jeudi. À la recherche de belles rencontres sur le réseau Polytech.',
+    'Grenoble', 5, 'Matériaux', NULL, 'ET4', 'polycupidon'
+),
+(
+    '20260006', 'test1234', 'Maxime', 'Lefevre', '2003-12-14',
+    'homme', 'tous',
+    'Amoureux de montagne et de ski l''hiver, de surf l''été. Toujours de bonne humeur !',
+    'Annecy', 2, 'Environnement Bâtiment Énergie', NULL, 'ET5', 'polyloveur'
+),
+(
+    '20260007', 'test1234', 'Léa', 'Garnier', '2005-08-19',
+    'femme', 'femme',
+    'Lectrice compulsive, joueuse de tennis le week-end et grande fan de pâtisserie.',
+    'Paris', 15, 'Robotique', NULL, 'ET3', 'polyloveur'
+),
+(
+    '20260008', 'test1234', 'Hugo', 'Roux', '2005-02-27',
+    'homme', 'homme',
+    'Développeur web le jour, guitariste amateur le soir. Dispo pour refaire le monde autour d''un café.',
+    'Lille', 6, 'Génie Informatique et Statistique', NULL, 'ET3', 'polypremium'
+),
+(
+    '20260009', 'test1234', 'Manon', 'Petit', '2007-03-09',
+    'femme', 'homme',
+    'Passionnée de danse, de voyages et de bons petits plats. Nouvelle sur la ville, je veux découvrir les meilleures adresses !',
+    'Tours', 16, 'Parcours préparatoire', NULL, 'PeiP1', 'polyloveur'
+),
+(
+    '20260010', 'test1234', 'Nathan', 'Fournier', '2004-05-16',
+    'homme', 'femme',
+    'Futur ingénieur en génie civil. J''adore voyager en van, la photo argentique et les concerts.',
+    'Clermont-Ferrand', 3, 'Génie Civil', NULL, 'APP4', 'polyloveur'
+),
+(
+    '20260011', 'test1234', 'Sarah', 'Chevalier', '2005-10-02',
+    'femme', 'tous',
+    'Toujours partante pour un footing au parc, un festival ou une soirée chill devant un bon film.',
+    'Antibes', 12, 'Électronique', NULL, 'ET3', 'polyloveur'
+),
+(
+    '20260012', 'test1234', 'Antoine', 'Girard', '2002-06-21',
+    'homme', 'femme',
+    'Ancien de Polytech maintenant en poste, toujours ravi d''échanger avec les étudiants du réseau.',
+    'Massy', 14, 'Photonique', NULL, 'Alumni', 'polyloveur'
+);
+
+INSERT IGNORE INTO utilisateur_interets (utilisateur_numero, interet_id) VALUES
+('20260001', 1), ('20260001', 3), ('20260001', 5), ('20260001', 8),
+('20260002', 2), ('20260002', 4), ('20260002', 7),
+('20260003', 1), ('20260003', 6), ('20260003', 9), ('20260003', 10),
+('20260004', 2), ('20260004', 5), ('20260004', 6),
+('20260005', 3), ('20260005', 4), ('20260005', 8), ('20260005', 10),
+('20260006', 1), ('20260006', 2), ('20260006', 7),
+('20260007', 4), ('20260007', 5), ('20260007', 9),
+('20260008', 3), ('20260008', 6), ('20260008', 8), ('20260008', 10),
+('20260009', 1), ('20260009', 4), ('20260009', 7), ('20260009', 9),
+('20260010', 2), ('20260010', 3), ('20260010', 5),
+('20260011', 1), ('20260011', 6), ('20260011', 8),
+('20260012', 2), ('20260012', 5), ('20260012', 7), ('20260012', 10);
