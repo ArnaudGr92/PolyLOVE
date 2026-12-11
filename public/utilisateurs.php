@@ -92,7 +92,7 @@ $nomAdmin = htmlspecialchars($_SESSION['nom'] ?? 'PolyLOVE', ENT_QUOTES, 'UTF-8'
 
         <div class="mt-auto pt-3 border-top d-none d-md-block">
             <div class="d-flex align-items-center gap-3">
-                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"
+                <img src="images/anonymous_user.png"
                      alt="Photo admin" class="avatar avatar-sm">
                 <div>
                     <strong class="d-block small"><?= $prenomAdmin . ' ' . $nomAdmin ?></strong>
