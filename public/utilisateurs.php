@@ -15,17 +15,57 @@ $bdd = mysqli_connect($host, $user, $pass, $base);
 if (!$bdd) {
     die('Echec de connexion au serveur de base de données: ' . mysqli_connect_error() . ' ' . mysqli_connect_errno());
 }
-mysqli_set_charset($bdd, "utf8");
+mysqli_set_charset($bdd, "utf8mb4");
 
-// Récupération des utilisateurs
+function resolvePhotoUrl(?string $photoPath, string $fallback = 'images/anonymous_user.png'): string
+{
+    $photoPath = trim((string) $photoPath);
+    if ($photoPath === '') {
+        return $fallback;
+    }
+    if (preg_match('#^(https?://|/|uploads/|images/|img/)#i', $photoPath)) {
+        return ltrim($photoPath, '/');
+    }
+    return 'uploads/profil/' . $photoPath;
+}
+
+function badgeStyleForRole(string $role): array
+{
+    return match ($role) {
+        'polyloveur'  => ['style' => 'background-color: #FF1E8A; color: #FFFFFF;', 'class' => ''],
+        'polycupidon' => ['style' => 'background-color: #FF8A9E; color: #4A0E1C;', 'class' => ''],
+        'polypremium' => ['style' => 'background-color: #7C3AED; color: #FFFFFF;', 'class' => ''],
+        'polyadmin'   => ['style' => '', 'class' => 'text-bg-danger'],
+        default       => ['style' => '', 'class' => 'text-bg-secondary'],
+    };
+}
+
+// Récupération des utilisateurs + photo de profil / photo principale
 $utilisateurs = [];
-$queryUsers = "SELECT u.numero_etudiant, u.prenom, u.nom, u.role, u.date_naissance, u.genre, u.ecole_id, e.nom AS ecole_nom
+$queryUsers = "SELECT u.numero_etudiant, u.prenom, u.nom, u.role, u.date_naissance, u.genre,
+                      u.ecole_id, u.photo_profil, e.nom AS ecole_nom,
+                      (SELECT p.chemin_fichier
+                       FROM photos p
+                       WHERE p.utilisateur_numero = u.numero_etudiant
+                       ORDER BY p.est_principale DESC, p.ordre ASC, p.id ASC
+                       LIMIT 1) AS photo_galerie
                FROM utilisateurs u
                LEFT JOIN ecoles e ON u.ecole_id = e.id
                ORDER BY u.nom ASC, u.prenom ASC";
 $resUsers = mysqli_query($bdd, $queryUsers);
 
-// Repli si la table ecoles n'existe pas encore
+// Repli si la table ecoles ou photos n'existe pas encore
+if ($resUsers === false) {
+    $resUsers = mysqli_query(
+        $bdd,
+        "SELECT u.numero_etudiant, u.prenom, u.nom, u.role, u.date_naissance, u.genre,
+                u.ecole_id, u.photo_profil, e.nom AS ecole_nom
+         FROM utilisateurs u
+         LEFT JOIN ecoles e ON u.ecole_id = e.id
+         ORDER BY u.nom ASC, u.prenom ASC"
+    );
+}
+
 if ($resUsers === false) {
     $resUsers = mysqli_query(
         $bdd,
@@ -43,6 +83,7 @@ if ($resUsers) {
 
 $prenomAdmin = htmlspecialchars($_SESSION['prenom'] ?? 'Admin', ENT_QUOTES, 'UTF-8');
 $nomAdmin = htmlspecialchars($_SESSION['nom'] ?? 'PolyLOVE', ENT_QUOTES, 'UTF-8');
+$photoAdminUrl = htmlspecialchars(resolvePhotoUrl($_SESSION['photo_profil'] ?? null), ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -92,8 +133,8 @@ $nomAdmin = htmlspecialchars($_SESSION['nom'] ?? 'PolyLOVE', ENT_QUOTES, 'UTF-8'
 
         <div class="mt-auto pt-3 border-top d-none d-md-block">
             <div class="d-flex align-items-center gap-3">
-                <img src="images/anonymous_user.png"
-                     alt="Photo admin" class="avatar avatar-sm">
+                <img src="<?= $photoAdminUrl ?>"
+                     alt="Photo admin" class="avatar avatar-sm object-fit-cover">
                 <div>
                     <strong class="d-block small"><?= $prenomAdmin . ' ' . $nomAdmin ?></strong>
                     <span class="text-muted-custom" style="font-size: 11px;">Modération</span>
@@ -127,13 +168,8 @@ $nomAdmin = htmlspecialchars($_SESSION['nom'] ?? 'PolyLOVE', ENT_QUOTES, 'UTF-8'
                                placeholder="Rechercher par prénom, nom ou n° étudiant...">
                     </div>
                     <div class="col-md-6">
-                        <select id="schoolFilter" class="form-select">
-                            <option value="">Toutes les écoles Polytech</option>
-                            <option value="Polytech Paris-Saclay">Polytech Paris-Saclay</option>
-                            <option value="Polytech Lille">Polytech Lille</option>
-                            <option value="Polytech Nantes">Polytech Nantes</option>
-                            <option value="Polytech Lyon">Polytech Lyon</option>
-                        </select>
+                        <input id="schoolFilter" type="search" class="form-control"
+                               placeholder="Rechercher par Polytech">
                     </div>
                 </div>
             </div>
@@ -158,14 +194,18 @@ $nomAdmin = htmlspecialchars($_SESSION['nom'] ?? 'PolyLOVE', ENT_QUOTES, 'UTF-8'
                                     $nom = htmlspecialchars($u['nom'] ?? '', ENT_QUOTES, 'UTF-8');
                                     $numEtud = htmlspecialchars((string) ($u['numero_etudiant'] ?? ''), ENT_QUOTES, 'UTF-8');
                                     $ecole = htmlspecialchars($u['ecole_nom'] ?? ('École #' . ($u['ecole_id'] ?? '-')), ENT_QUOTES, 'UTF-8');
-                                    $role = htmlspecialchars($u['role'] ?? 'etudiant', ENT_QUOTES, 'UTF-8');
+                                    $role = htmlspecialchars($u['role'] ?? 'polyloveur', ENT_QUOTES, 'UTF-8');
                                     $searchKey = htmlspecialchars(strtolower($prenom . ' ' . $nom . ' ' . $numEtud), ENT_QUOTES, 'UTF-8');
+                                    $searchSchool = htmlspecialchars(strtolower($ecole), ENT_QUOTES, 'UTF-8');
+                                    $rawPhoto = !empty($u['photo_profil']) ? $u['photo_profil'] : ($u['photo_galerie'] ?? null);
+                                    $photoUrl = htmlspecialchars(resolvePhotoUrl($rawPhoto), ENT_QUOTES, 'UTF-8');
+                                    $badgeRole = badgeStyleForRole($role);
                                     ?>
-                                    <tr data-name="<?= $searchKey ?>" data-school="<?= $ecole ?>">
+                                    <tr data-name="<?= $searchKey ?>" data-school="<?= $searchSchool ?>">
                                         <td>
                                             <div class="d-flex align-items-center gap-3">
-                                                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"
-                                                     alt="<?= $prenom ?>" class="avatar avatar-sm">
+                                                <img src="<?= $photoUrl ?>"
+                                                     alt="<?= $prenom ?>" class="avatar avatar-sm object-fit-cover">
                                                 <div>
                                                     <strong class="d-block small"><?= $prenom . ' ' . $nom ?></strong>
                                                     <span class="text-muted-custom" style="font-size: 11px;">
@@ -177,7 +217,7 @@ $nomAdmin = htmlspecialchars($_SESSION['nom'] ?? 'PolyLOVE', ENT_QUOTES, 'UTF-8'
                                         <td class="small"><?= $numEtud ?></td>
                                         <td class="small"><?= $ecole ?></td>
                                         <td>
-                                            <span class="badge rounded-pill <?= $role === 'polyadmin' ? 'text-bg-danger' : 'text-bg-success' ?>">
+                                            <span class="badge rounded-pill <?= $badgeRole['class'] ?>" style="<?= $badgeRole['style'] ?>">
                                                 <?= $role ?>
                                             </span>
                                         </td>
@@ -208,12 +248,12 @@ const userCount = document.getElementById("userCount");
 
 function filterUsers() {
     const query = searchInput.value.trim().toLowerCase();
-    const school = schoolFilter.value;
+    const school = schoolFilter.value.trim().toLowerCase();
     let visible = 0;
 
     document.querySelectorAll("#usersTbody tr[data-name]").forEach(row => {
         const matchQuery = !query || row.dataset.name.includes(query);
-        const matchSchool = !school || row.dataset.school === school;
+        const matchSchool = !school || (row.dataset.school && row.dataset.school.includes(school));
         const show = matchQuery && matchSchool;
 
         row.classList.toggle("d-none", !show);
@@ -224,7 +264,7 @@ function filterUsers() {
 }
 
 searchInput.addEventListener("input", filterUsers);
-schoolFilter.addEventListener("change", filterUsers);
+schoolFilter.addEventListener("input", filterUsers);
 </script>
 </body>
 </html>
