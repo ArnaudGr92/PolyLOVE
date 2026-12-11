@@ -24,6 +24,7 @@ CREATE TABLE utilisateurs (
     photo_profil VARCHAR(255), 
     promo ENUM('PeiP1', 'PeiP2', 'ET3', 'ET4', 'ET5', 'APP3', 'APP4', 'APP5', 'Alumni', 'Non renseignée') NOT NULL DEFAULT 'Non renseignée',
     role ENUM('polyloveur', 'polypremium', 'polycupidon', 'polyadmin') NOT NULL DEFAULT 'polyloveur',
+    est_complet BOOLEAN NOT NULL DEFAULT FALSE,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
 

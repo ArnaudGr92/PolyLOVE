@@ -58,84 +58,84 @@ INSERT INTO interets (intitule, icone) VALUES
 ('Humour & Second degré', '😂');
 
 
---Utilisateur fictif : 
+-- Utilisateur fictif : 
 
 INSERT INTO utilisateurs (
     numero_etudiant, password, prenom, nom, date_naissance,
     genre, genre_recherche, bio, ville, ecole_id,
-    filiere, photo_profil, promo, role
+    filiere, photo_profil, promo, role, est_complet
 ) VALUES
 (
     '20260001', 'test1234', 'Camille', 'Laurent', '2005-04-12',
     'femme', 'homme',
     'Étudiante en informatique à Saclay, fan de rando et de café filtre. Toujours partante pour un ciné ou un verre après les cours.',
-    'Orsay', 14, 'Informatique', NULL, 'ET3', 'polyloveur'
+    'Orsay', 14, 'Informatique', NULL, 'ET3', 'polyloveur', TRUE
 ),
 (
     '20260002', 'test1234', 'Lucas', 'Moreau', '2004-09-23',
     'homme', 'femme',
     'Entre deux TP de mécanique et les soirées BDE, je cherche quelqu''un pour tester toutes les pizzerias de Lyon.',
-    'Villeurbanne', 7, 'Mécanique', NULL, 'ET4', 'polypremium'
+    'Villeurbanne', 7, 'Mécanique', NULL, 'ET4', 'polypremium', TRUE
 ),
 (
     '20260003', 'test1234', 'Inès', 'Benali', '2006-01-18',
     'femme', 'tous',
     'En alternance cette année ! J''aime les expos, le badminton et les week-ends improvisés au bord de la mer.',
-    'Montpellier', 9, 'Biotechnologies', NULL, 'APP3', 'polyloveur'
+    'Montpellier', 9, 'Biotechnologies', NULL, 'APP3', 'polyloveur', TRUE
 ),
 (
     '20260004', 'test1234', 'Thomas', 'Dubois', '2006-11-05',
     'homme', 'femme',
     'PeiP2 motivé mais souvent à la bourre. Fan de basket, de jeux vidéo et de séries SF.',
-    'Nantes', 11, 'Parcours préparatoire', NULL, 'PeiP2', 'polyloveur'
+    'Nantes', 11, 'Parcours préparatoire', NULL, 'PeiP2', 'polyloveur', TRUE
 ),
 (
     '20260005', 'test1234', 'Chloé', 'Mercier', '2004-07-30',
     'femme', 'homme',
     'Team escalade le mardi, soirée jeux de société le jeudi. À la recherche de belles rencontres sur le réseau Polytech.',
-    'Grenoble', 5, 'Matériaux', NULL, 'ET4', 'polycupidon'
+    'Grenoble', 5, 'Matériaux', NULL, 'ET4', 'polycupidon', TRUE
 ),
 (
     '20260006', 'test1234', 'Maxime', 'Lefevre', '2003-12-14',
     'homme', 'tous',
     'Amoureux de montagne et de ski l''hiver, de surf l''été. Toujours de bonne humeur !',
-    'Annecy', 2, 'Environnement Bâtiment Énergie', NULL, 'ET5', 'polyloveur'
+    'Annecy', 2, 'Environnement Bâtiment Énergie', NULL, 'ET5', 'polyloveur', TRUE
 ),
 (
     '20260007', 'test1234', 'Léa', 'Garnier', '2005-08-19',
     'femme', 'femme',
     'Lectrice compulsive, joueuse de tennis le week-end et grande fan de pâtisserie.',
-    'Paris', 15, 'Robotique', NULL, 'ET3', 'polyloveur'
+    'Paris', 15, 'Robotique', NULL, 'ET3', 'polyloveur', TRUE
 ),
 (
     '20260008', 'test1234', 'Hugo', 'Roux', '2005-02-27',
     'homme', 'homme',
     'Développeur web le jour, guitariste amateur le soir. Dispo pour refaire le monde autour d''un café.',
-    'Lille', 6, 'Génie Informatique et Statistique', NULL, 'ET3', 'polypremium'
+    'Lille', 6, 'Génie Informatique et Statistique', NULL, 'ET3', 'polypremium', TRUE
 ),
 (
     '20260009', 'test1234', 'Manon', 'Petit', '2007-03-09',
     'femme', 'homme',
     'Passionnée de danse, de voyages et de bons petits plats. Nouvelle sur la ville, je veux découvrir les meilleures adresses !',
-    'Tours', 16, 'Parcours préparatoire', NULL, 'PeiP1', 'polyloveur'
+    'Tours', 16, 'Parcours préparatoire', NULL, 'PeiP1', 'polyloveur', TRUE
 ),
 (
     '20260010', 'test1234', 'Nathan', 'Fournier', '2004-05-16',
     'homme', 'femme',
     'Futur ingénieur en génie civil. J''adore voyager en van, la photo argentique et les concerts.',
-    'Clermont-Ferrand', 3, 'Génie Civil', NULL, 'APP4', 'polyloveur'
+    'Clermont-Ferrand', 3, 'Génie Civil', NULL, 'APP4', 'polyloveur', TRUE
 ),
 (
     '20260011', 'test1234', 'Sarah', 'Chevalier', '2005-10-02',
     'femme', 'tous',
     'Toujours partante pour un footing au parc, un festival ou une soirée chill devant un bon film.',
-    'Antibes', 12, 'Électronique', NULL, 'ET3', 'polyloveur'
+    'Antibes', 12, 'Électronique', NULL, 'ET3', 'polyloveur', TRUE
 ),
 (
     '20260012', 'test1234', 'Antoine', 'Girard', '2002-06-21',
     'homme', 'femme',
     'Ancien de Polytech maintenant en poste, toujours ravi d''échanger avec les étudiants du réseau.',
-    'Massy', 14, 'Photonique', NULL, 'Alumni', 'polyloveur'
+    'Massy', 14, 'Photonique', NULL, 'Alumni', 'polyloveur', TRUE
 );
 
 INSERT IGNORE INTO utilisateur_interets (utilisateur_numero, interet_id) VALUES
