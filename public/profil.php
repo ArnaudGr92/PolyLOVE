@@ -100,13 +100,13 @@
                 <a href="#decouvrir" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
                     <span>🔎</span> <span>Découvrir</span>
                 </a>
-                <a href="polycoeurs.html" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
+                <a href="polycoeurs.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
                     <span>❤️</span> <span>Mes PolyCœurs</span>
                 </a>
-                <a href="matchs.html" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
+                <a href="matchs.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
                     <span>💞</span> <span>Mes matchs</span>
                 </a>
-                <a href="messages.html" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
+                <a href="messages.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
                     <span>💬</span> <span>Messages</span>
                 </a>
             </nav>
