@@ -85,6 +85,7 @@ $sqlDecouvrir = "
         ORDER BY RAND()
         LIMIT 1
 ";
+$profil_a_afficher = true;
 if ($isComplet) {
     //echo $sqlDecouvrir;
     $resCandidats = mysqli_query($bdd, $sqlDecouvrir);
@@ -96,8 +97,7 @@ if ($isComplet) {
     $candidat = mysqli_fetch_assoc($resCandidats);
 
     if ($candidat === null) {
-        echo "Aucun profil à découvrir pour le moment. Reviens plus tard !";
-        exit;
+        $profil_a_afficher = false;
     } else {
 
         $cibleNum = mysqli_real_escape_string($bdd, $candidat['numero_etudiant']);
@@ -270,7 +270,7 @@ if ($isComplet) {
                     </div>
                 </header>
 
-                <?php if ($isComplet && $nbPolycoeursAujourdhui > 0): ?>
+                <?php if ($isComplet && $nbPolycoeursAujourdhui > 0 && $profil_a_afficher): ?>
 
                     <!-- GRILLE PRINCIPALE -->
                     <div class="row g-4">
@@ -420,7 +420,20 @@ if ($isComplet) {
 
                 <?php endif; ?>
 
-                <?php if ($isComplet && $nbPolycoeursAujourdhui <= 0): ?>
+                <?php if(!$profil_a_afficher && $isComplet && $nbPolycoeursAujourdhui > 0): ?>
+
+                    <div class="card profile-card border-0 rounded-4 p-4 ms-0 me-auto" style="max-width: 480px;">
+                        <div class="card-body p-2">
+                            <div class="display-5 mb-3">💗</div>
+                            <h2 class="h4 fw-bolder text-prune mb-2">Aucun profil à découvrir</h2>
+                            <p class="text-muted-custom small lh-lg mb-4">
+                                Tu as déjà découvert tous les profils disponibles pour le moment. Reviens plus tard pour découvrir de nouveaux profils !
+                            </p>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($isComplet && $nbPolycoeursAujourdhui <= 0 && $profil_a_afficher): ?>
                     <div class="card profile-card border-0 rounded-4 p-4 ms-0 me-auto" style="max-width: 480px;">
                         <div class="card-body p-2">
                             <div class="display-5 mb-3">💔</div>
