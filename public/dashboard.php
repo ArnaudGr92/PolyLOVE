@@ -256,7 +256,7 @@ if ($polypopular) {
                         <h3 class="h5 fw-bold mb-0">PolyPopular du jour</h3>
 
                         <!-- Conteneur rose : photo à gauche + rectangle blanc à droite -->
-                        <div class="p-3 rounded-4 d-flex align-items-center gap-3" style="background-color: var(--bg-tint);">
+                        <div class="p-3 rounded-4 d-flex align-items-center gap-3">
                             <img src="<?= $photoPolypopularUrl ?>"
                                  alt="Photo du Polypopular"
                                  class="rounded-circle object-fit-cover flex-shrink-0"
