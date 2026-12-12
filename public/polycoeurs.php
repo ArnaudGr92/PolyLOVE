@@ -209,7 +209,7 @@ if ($stmtEnvoyes) {
                 </div>
 
                 <?php if (!empty($coeursEnvoyes)): ?>
-                    <div class="row g-3">
+                    <div class="row g-4" id="coeurs-envoyes">
                         <?php foreach ($coeursEnvoyes as $cible): ?>
                             <?php
                             $prenomCible = htmlspecialchars($cible['prenom'] ?? '', ENT_QUOTES, 'UTF-8');
@@ -232,31 +232,28 @@ if ($stmtEnvoyes) {
                             $photoCibleUrl = htmlspecialchars(resolvePhotoUrl($rawPhotoCible), ENT_QUOTES, 'UTF-8');
 
                             $estMatch = !empty($cible['est_match']);
+                            $dateCoeurFormatted = !empty($cible['date_coeur'])
+                                ? date('d/m/Y', strtotime($cible['date_coeur']))
+                                : '';
                             ?>
-                            <div class="col-md-6">
-                                <div class="p-3 rounded-4 border h-100 d-flex flex-column gap-2" style="background-color: #FFFBFD;">
-                                    <div class="d-flex align-items-center gap-3">
-                                        <img src="<?= $photoCibleUrl ?>"
-                                             alt="<?= $prenomCible ?>"
-                                             class="avatar flex-shrink-0 object-fit-cover"
-                                             style="width: 62px; height: 62px;">
-
-                                        <div class="flex-grow-1 min-w-0">
-                                            <div class="d-flex justify-content-between align-items-start gap-2">
-                                                <strong class="d-block text-truncate"><?= $titreProfil ?></strong>
-                                                <span class="badge rounded-pill px-3 py-1 fw-semibold flex-shrink-0"
-                                                      style="background-color: var(--bg-tint); color: var(--pink-dark);">
-                                                    <?= $estMatch ? 'PolyMatch 💞' : 'PolyCœur ❤️' ?>
-                                                </span>
-                                            </div>
-                                            <div class="small text-muted-custom"><?= $sousTitre ?></div>
-                                        </div>
+                            <div class="col-md-6 col-xl-4">
+                                <article class="card text-center h-100 p-4 border" style="background-color: #FFFBFD;">
+                                    <img class="avatar mx-auto mb-3 border border-4 border-white shadow-sm object-fit-cover"
+                                         style="width: 100px; height: 100px;"
+                                         src="<?= $photoCibleUrl ?>"
+                                         alt="<?= $prenomCible ?>">
+                                    <h3 class="h5 fw-bold mb-1"><?= $titreProfil ?></h3>
+                                    <p class="small text-muted-custom mb-3"><?= $sousTitre ?></p>
+                                    <div class="mb-3">
+                                        <span class="badge rounded-pill px-3 py-2 fw-semibold"
+                                              style="background-color: var(--bg-tint); color: var(--pink-dark);">
+                                            <?= $estMatch ? 'PolyMatch 💞' : 'PolyCœur ❤️' ?><?= $dateCoeurFormatted ? ' • ' . $dateCoeurFormatted : '' ?>
+                                        </span>
                                     </div>
-
                                     <p class="small text-muted-custom mb-0">
-                                        <?= $bioAffichage ?>
+                                        « <?= $bioAffichage ?> »
                                     </p>
-                                </div>
+                                </article>
                             </div>
                         <?php endforeach; ?>
                     </div>
