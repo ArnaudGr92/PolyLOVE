@@ -104,7 +104,7 @@
                     <span>❤️</span> <span>Mes PolyCœurs</span>
                 </a>
                 <a href="matchs.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                    <span>💞</span> <span>Mes matchs</span>
+                    <span>💞</span> <span>Mes PolyMatchs</span>
                 </a>
                 <a href="messages.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
                     <span>💬</span> <span>Messages</span>

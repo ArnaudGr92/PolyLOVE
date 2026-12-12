@@ -210,7 +210,7 @@ if ($polypopular) {
 
                 <div class="col-md-4">
                     <div class="card p-4 h-100">
-                        <span class="text-muted-custom small">Matchs créés</span>
+                        <span class="text-muted-custom small">PolyMatchs créés</span>
                         <div class="fs-2 fw-bolder text-pink my-1"><?= number_format($nbMatchs, 0, ',', ' ') ?></div>
                         <small class="text-muted-custom">PolyCœurs mutuels</small>
                     </div>

@@ -153,7 +153,7 @@ if ($stmtEnvoyes) {
                 <span>❤️</span> <span>Mes PolyCœurs</span>
             </a>
             <a href="matchs.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                <span>💞</span> <span>Mes matchs</span>
+                <span>💞</span> <span>Mes PolyMatchs</span>
             </a>
             <a href="messages.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
                 <span>💬</span> <span>Messages</span>
@@ -246,7 +246,7 @@ if ($stmtEnvoyes) {
                                                 <strong class="d-block text-truncate"><?= $titreProfil ?></strong>
                                                 <span class="badge rounded-pill px-3 py-1 fw-semibold flex-shrink-0"
                                                       style="background-color: var(--bg-tint); color: var(--pink-dark);">
-                                                    <?= $estMatch ? 'Match 💞' : 'PolyCœur ❤️' ?>
+                                                    <?= $estMatch ? 'PolyMatch 💞' : 'PolyCœur ❤️' ?>
                                                 </span>
                                             </div>
                                             <div class="small text-muted-custom"><?= $sousTitre ?></div>

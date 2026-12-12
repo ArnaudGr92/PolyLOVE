@@ -207,7 +207,7 @@ if ($isComplet) {
                     <span>❤️</span> <span>Mes PolyCœurs</span>
                 </a>
                 <a href="matchs.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                    <span>💞</span> <span>Mes matchs</span>
+                    <span>💞</span> <span>Mes PolyMatchs</span>
                 </a>
                 <a href="messages.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
                     <span>💬</span> <span>Messages</span>
@@ -250,7 +250,7 @@ if ($isComplet) {
                 <header class="d-flex justify-content-between align-items-center mb-4 pb-2">
                     <div>
                         <h1 class="h2 fw-bolder mb-1">
-                            Quel sera ton prochain <span class="text-pink">match ?</span>
+                            Quel sera ton prochain <span class="text-pink">PolyMatch ?</span>
                         </h1>
                         <p class="text-muted-custom small mb-0">
                             Découvre les étudiants qui pourraient te correspondre.
