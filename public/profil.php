@@ -97,9 +97,6 @@
                 <a href="accueil.php" class="nav-link  d-flex align-items-center gap-2 px-3 py-2">
                     <span>🏠</span> <span>Accueil</span>
                 </a>
-                <a href="#decouvrir" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                    <span>🔎</span> <span>Découvrir</span>
-                </a>
                 <a href="polycoeurs.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
                     <span>❤️</span> <span>Mes PolyCœurs</span>
                 </a>

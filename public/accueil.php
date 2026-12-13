@@ -200,9 +200,6 @@ if ($isComplet) {
                 <a href="accueil.php" class="nav-link active d-flex align-items-center gap-2 px-3 py-2">
                     <span>🏠</span> <span>Accueil</span>
                 </a>
-                <a href="#decouvrir" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                    <span>🔎</span> <span>Découvrir</span>
-                </a>
                 <a href="polycoeurs.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
                     <span>❤️</span> <span>Mes PolyCœurs</span>
                 </a>
@@ -256,8 +253,6 @@ if ($isComplet) {
                             Découvre les étudiants qui pourraient te correspondre.
                         </p>
                     </div>
-
-
 
                     <div class="d-flex align-items-center gap-3">
                         <span class="text-muted-custom small d-none d-sm-inline">
@@ -464,7 +459,6 @@ if ($isComplet) {
         </main>
 
     </div>
-
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
