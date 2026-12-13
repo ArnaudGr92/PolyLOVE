@@ -6,11 +6,6 @@ if (!isset($_SESSION['numero_etudiant'])) {
     exit;
 }
 
-if (isset($_SESSION['role']) && $_SESSION['role'] === 'polyadmin') {
-    header('Location: dashboard.php');
-    exit;
-}
-
 function calculerAge(?string $dateNaissance): ?int
 {
     if (empty($dateNaissance) || $dateNaissance === '0000-00-00') {
@@ -28,15 +23,7 @@ function calculerAge(?string $dateNaissance): ?int
     }
 }
 
-//SESSION 
-
-$prenomUser = $_SESSION['prenom'];
-$nomUser = $_SESSION['nom'];
-$roleUser = $_SESSION['role'] ?? '';
-$img_path = $_SESSION['path_img'] ?? '/images/anonymous_user.png';
-
-
-//BDD connexion
+// BDD connexion
 $host = 'db';
 $user = 'app_user';
 $pass = 'app_password';
@@ -49,13 +36,50 @@ if (!$bdd) {
 
 mysqli_set_charset($bdd, 'utf8mb4');
 
-//On récupère les profils des autres utilisateurs non déjà vu
-$numSql = mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']);
+$numSql = mysqli_real_escape_string($bdd, (string) $_SESSION['numero_etudiant']);
 
-//Si l'utilisateur n'a pas complété son profil, il peut pas voir lesp rofils des autres
-$isComplet = $_SESSION['est_complet'] ?? false;
+// 1. Synchronisation du rôle et du statut du profil depuis la base de données
+$resMoi = mysqli_query($bdd, "
+    SELECT prenom, nom, role, est_complet, photo_profil
+    FROM utilisateurs
+    WHERE numero_etudiant = '$numSql'
+    LIMIT 1
+");
+$rowMoi = $resMoi ? mysqli_fetch_assoc($resMoi) : null;
 
-//Requete pour récupérer un profil aléatoire à découvrir
+if (!$rowMoi) {
+    session_destroy();
+    header('Location: connexion.php');
+    exit;
+}
+
+$_SESSION['role']        = $rowMoi['role'];
+$_SESSION['est_complet'] = (bool) $rowMoi['est_complet'];
+
+$prenomUser = $_SESSION['prenom'] ?? $rowMoi['prenom'];
+$nomUser    = $_SESSION['nom'] ?? $rowMoi['nom'];
+$roleUser   = $rowMoi['role'];
+$isComplet  = (bool) $rowMoi['est_complet'];
+$isPremium  = ($roleUser === 'polypremium');
+
+if ($roleUser === 'polyadmin') {
+    header('Location: dashboard.php');
+    exit;
+}
+
+$img_path = !empty($_SESSION['path_img'])
+    ? $_SESSION['path_img']
+    : (!empty($rowMoi['photo_profil']) ? '/uploads/profils/' . $rowMoi['photo_profil'] : '/images/anonymous_user.png');
+
+// Statistiques par défaut pour "Mon activité"
+$statsActivite = [
+    'consultes' => 0,
+    'envoyes'   => 0,
+    'passes'    => 0,
+];
+
+// Requête pour récupérer un profil aléatoire à découvrir
+// (Les profils déjà vus sont exclus via LEFT JOIN interactions i ... WHERE i.id IS NULL)
 $sqlDecouvrir = "
         SELECT 
             u.numero_etudiant,
@@ -79,15 +103,17 @@ $sqlDecouvrir = "
         WHERE u.numero_etudiant != moi.numero_etudiant
           AND u.est_complet = 1
           AND i.id IS NULL
-          AND (moi.genre_recherche = 'tous' OR u.genre = moi.genre_recherche)
-          AND (u.genre_recherche = 'tous' OR u.genre_recherche = moi.genre)
+          AND (moi.genre_recherche IS NULL OR moi.genre_recherche = 'tous' OR u.genre = moi.genre_recherche)
+          AND (u.genre_recherche IS NULL OR u.genre_recherche = 'tous' OR u.genre_recherche = moi.genre)
           AND u.role != 'polyadmin'
         ORDER BY RAND()
         LIMIT 1
 ";
+
 $profil_a_afficher = true;
+$nbPolycoeursAujourdhui = 5;
+
 if ($isComplet) {
-    //echo $sqlDecouvrir;
     $resCandidats = mysqli_query($bdd, $sqlDecouvrir);
 
     if ($resCandidats === false) {
@@ -99,13 +125,13 @@ if ($isComplet) {
     if ($candidat === null) {
         $profil_a_afficher = false;
     } else {
-
         $cibleNum = mysqli_real_escape_string($bdd, $candidat['numero_etudiant']);
 
         // Calcul de l'âge
         $age = '';
-        if (!empty($candidat['date_naissance'])) {
-            $age = (new DateTime($candidat['date_naissance']))->diff(new DateTime())->y . ' ans';
+        $ageCalcule = calculerAge($candidat['date_naissance'] ?? null);
+        if ($ageCalcule !== null) {
+            $age = $ageCalcule . ' ans';
         }
 
         // Photo principale
@@ -115,30 +141,50 @@ if ($isComplet) {
 
         // Centres d'intérêt du candidat
         $resInt = mysqli_query($bdd, "
-        SELECT i.intitule, i.icone 
-        FROM utilisateur_interets ui 
-        JOIN interets i ON i.id = ui.interet_id 
-        WHERE ui.utilisateur_numero = '$cibleNum'
-    ");
+            SELECT i.intitule, i.icone 
+            FROM utilisateur_interets ui 
+            JOIN interets i ON i.id = ui.interet_id 
+            WHERE ui.utilisateur_numero = '$cibleNum'
+        ");
         $interetsCandidat = $resInt ? mysqli_fetch_all($resInt, MYSQLI_ASSOC) : [];
     }
 
-    //On compte le nombre de coeur restant 
+    // Nombre de PolyCœurs envoyés aujourd'hui
     $requete_coeur = "
-    SELECT COUNT(*) AS nb_polycoeurs 
-    FROM interactions 
-    WHERE utilisateur_source = '$numSql' 
-      AND est_polyCoeur = 1 
-      AND DATE(created_at) = CURDATE()
-";
+        SELECT COUNT(*) AS nb_polycoeurs 
+        FROM interactions 
+        WHERE utilisateur_source = '$numSql' 
+          AND est_polyCoeur = 1 
+          AND DATE(created_at) = CURDATE()
+    ";
 
     $resCoeur = mysqli_query($bdd, $requete_coeur);
     $rowCoeur = $resCoeur ? mysqli_fetch_assoc($resCoeur) : null;
 
-    $nbPolycoeursAujourdhui = 5 - (int) ($rowCoeur['nb_polycoeurs'] ?? 0);
+    $nbPolycoeursAujourdhui = max(0, 5 - (int) ($rowCoeur['nb_polycoeurs'] ?? 0));
+
+    // Statistiques d'activité : profils consultés, polycœurs envoyés (1), profils passés (0)
+    $requete_activite = "
+        SELECT
+            COUNT(*) AS consultes,
+            COALESCE(SUM(est_polyCoeur = 1), 0) AS envoyes,
+            COALESCE(SUM(est_polyCoeur = 0), 0) AS passes
+        FROM interactions
+        WHERE utilisateur_source = '$numSql'
+    ";
+
+    $resActivite = mysqli_query($bdd, $requete_activite);
+    if ($resActivite && $rowActivite = mysqli_fetch_assoc($resActivite)) {
+        $statsActivite = [
+            'consultes' => (int) ($rowActivite['consultes'] ?? 0),
+            'envoyes'   => (int) ($rowActivite['envoyes'] ?? 0),
+            'passes'    => (int) ($rowActivite['passes'] ?? 0),
+        ];
+    }
 }
 
-
+// Un utilisateur premium peut toujours découvrir tant qu'il reste des profils
+$peutDecouvrir = $isPremium || ($nbPolycoeursAujourdhui > 0);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -226,11 +272,13 @@ if ($isComplet) {
 
             <div class="mt-auto pt-3 border-top d-none d-md-block">
                 <div class="d-flex align-items-center gap-3">
-                    <img src="<?= $img_path ?>"
+                    <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8') ?>"
                         alt="Photo de profil" class="avatar avatar-sm">
                     <div>
-                        <strong class="d-block small"><?= trim($prenomUser . ' ' . $nomUser) ?: 'Mon compte' ?></strong>
-                        <span class="text-muted-custom" style="font-size: 11px;"><?= $roleUser ?></span>
+                        <strong class="d-block small"><?= htmlspecialchars(trim($prenomUser . ' ' . $nomUser) ?: 'Mon compte', ENT_QUOTES, 'UTF-8') ?></strong>
+                        <span class="text-muted-custom" style="font-size: 11px;">
+                            <?= $isPremium ? '💎 PolyPremium' : htmlspecialchars($roleUser, ENT_QUOTES, 'UTF-8') ?>
+                        </span>
                     </div>
                 </div>
                 <a href="action/deconnexion.php" class="btn btn-pink-soft w-100 mt-3 py-2">
@@ -255,17 +303,22 @@ if ($isComplet) {
                     </div>
 
                     <div class="d-flex align-items-center gap-3">
+                        <?php if ($isPremium): ?>
+                            <span class="badge rounded-pill px-3 py-2 fw-semibold" style="background-color: #fff0f6; color: #e63973; border: 1px solid #f3c6d8;">
+                                💎 PolyPremium
+                            </span>
+                        <?php endif; ?>
                         <span class="text-muted-custom small d-none d-sm-inline">
-                            Bienvenue <?= $prenomUser !== '' ? $prenomUser : 'sur PolyL♥VE' ?> !
+                            Bienvenue <?= htmlspecialchars($prenomUser !== '' ? $prenomUser : 'sur PolyL♥VE', ENT_QUOTES, 'UTF-8') ?> !
                         </span>
-                        <a href="profil.html">
-                            <img src="<?= $img_path ?>"
+                        <a href="profil.php">
+                            <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8') ?>"
                                 alt="Mon profil" class="avatar avatar-md">
                         </a>
                     </div>
                 </header>
 
-                <?php if ($isComplet && $nbPolycoeursAujourdhui > 0 && $profil_a_afficher): ?>
+                <?php if ($isComplet && $peutDecouvrir && $profil_a_afficher): ?>
 
                     <!-- GRILLE PRINCIPALE -->
                     <div class="row g-4">
@@ -274,7 +327,7 @@ if ($isComplet) {
                         <div class="col-lg-8">
                             <div class="card overflow-hidden mx-auto" style="max-width: 520px;" id="profileCard">
                                 <div class="position-relative">
-                                    <img src="./images/cr7.jpg" alt="Photo du profil" class="w-100 feed-photo d-block" id="profilePhoto">
+                                    <img src="<?= htmlspecialchars($photoCandidat ?? '/images/anonymous_user.png', ENT_QUOTES, 'UTF-8') ?>" alt="Photo du profil" class="w-100 feed-photo d-block" id="profilePhoto">
                                     <span class="badge rounded-pill bg-white text-pink position-absolute top-0 start-0 m-3 px-3 py-2 shadow-sm">
                                         ✨ Profil à découvrir
                                     </span>
@@ -288,6 +341,7 @@ if ($isComplet) {
                                     </h2>
                                     <p class="text-muted-custom small mb-3" id="profileLocation">
                                         <?= htmlspecialchars($candidat['ville'] ?? '', ENT_QUOTES, 'UTF-8') ?>
+                                        <?= !empty($candidat['ecole_nom']) ? ' • ' . htmlspecialchars($candidat['ecole_nom'], ENT_QUOTES, 'UTF-8') : '' ?>
                                     </p>
                                     <p class="text-muted-custom small lh-lg mb-3" id="profileDescription">
                                         <?= htmlspecialchars($candidat['bio'] ?? '', ENT_QUOTES, 'UTF-8') ?>
@@ -327,16 +381,6 @@ if ($isComplet) {
                                     </form>
                                 </div>
                             </div>
-
-                            <!-- PLUS DE PROFILS -->
-                            <div class="text-center py-5 px-3 text-muted-custom d-none" id="emptyMessage">
-                                <div class="display-4 mb-3">💗</div>
-                                <h3 class="h4 fw-bold text-dark">Tu as fait le tour !</h3>
-                                <p class="small mb-3">Il n'y a plus de profils à découvrir pour le moment.</p>
-                                <button type="button" class="btn btn-pink px-4 py-2" id="restartButton">
-                                    Recommencer
-                                </button>
-                            </div>
                         </div>
                         <!-- FIN COLONNE GAUCHE -->
 
@@ -349,12 +393,18 @@ if ($isComplet) {
                                 <div class="d-flex align-items-center gap-3 mb-2">
                                     <span class="fs-2 text-pink">♥</span>
                                     <div>
-                                        <div class="fs-3 fw-bolder text-pink lh-1" id="heartCount"><?php echo $nbPolycoeursAujourdhui ?? 'BUG'; ?></div>
-                                        <small class="text-muted-custom">PolyCœurs disponibles aujourd'hui</small>
+                                        <div class="fs-3 fw-bolder text-pink lh-1" id="heartCount">
+                                            <?= $isPremium ? '∞' : $nbPolycoeursAujourdhui ?>
+                                        </div>
+                                        <small class="text-muted-custom">
+                                            <?= $isPremium ? 'PolyCœurs illimités' : 'PolyCœurs disponibles aujourd\'hui' ?>
+                                        </small>
                                     </div>
                                 </div>
                                 <p class="text-muted-custom small mb-0">
-                                    Tu disposes de 5 PolyCœurs par jour pour montrer ton intérêt.
+                                    <?= $isPremium
+                                        ? 'Ton statut PolyPremium te permet d\'envoyer des PolyCœurs sans limite.'
+                                        : 'Tu disposes de 5 PolyCœurs par jour pour montrer ton intérêt.' ?>
                                 </p>
                             </div>
 
@@ -363,33 +413,35 @@ if ($isComplet) {
                                 <h3 class="h6 fw-bold mb-3">✨ Mon activité</h3>
                                 <div class="d-flex justify-content-between py-2 border-bottom small">
                                     <span>Profils consultés</span>
-                                    <strong class="text-pink" id="viewCount">0</strong>
+                                    <strong class="text-pink" id="viewCount"><?= $statsActivite['consultes'] ?></strong>
                                 </div>
                                 <div class="d-flex justify-content-between py-2 border-bottom small">
                                     <span>PolyCœurs envoyés</span>
-                                    <strong class="text-pink" id="sentCount">0</strong>
+                                    <strong class="text-pink" id="sentCount"><?= $statsActivite['envoyes'] ?></strong>
                                 </div>
                                 <div class="d-flex justify-content-between pt-2 small">
                                     <span>Profils passés</span>
-                                    <strong class="text-pink" id="passCount">0</strong>
+                                    <strong class="text-pink" id="passCount"><?= $statsActivite['passes'] ?></strong>
                                 </div>
                             </div>
 
-                            <!-- PREMIUM -->
-                            <div class="card premium-banner p-4 border-0">
-                                <h3 class="h6 fw-bold mb-2">💎 Passe à PolyPremium !</h3>
-                                <p class="small mb-2 opacity-90">
-                                    Envie d'aller plus loin ? Découvre tous les avantages de PolyPremium :
-                                </p>
-                                <ul class="small ps-3 mb-3">
-                                    <li>PolyCœurs illimités</li>
-                                    <li>Découvre qui t'a liké</li>
-                                    <li>Filtres supplémentaires</li>
-                                </ul>
-                                <a href="premium.html" class="btn bg-white text-pink w-100 py-2">
-                                    Découvrir PolyPremium
-                                </a>
-                            </div>
+                            <?php if (!$isPremium): ?>
+                                <!-- PREMIUM -->
+                                <div class="card premium-banner p-4 border-0">
+                                    <h3 class="h6 fw-bold mb-2">💎 Passe à PolyPremium !</h3>
+                                    <p class="small mb-2 opacity-90">
+                                        Envie d'aller plus loin ? Découvre tous les avantages de PolyPremium :
+                                    </p>
+                                    <ul class="small ps-3 mb-3">
+                                        <li>PolyCœurs illimités</li>
+                                        <li>Découvre qui t'a liké</li>
+                                        <li>Filtres supplémentaires</li>
+                                    </ul>
+                                    <a href="premium.php" class="btn bg-white text-pink w-100 py-2">
+                                        Découvrir PolyPremium
+                                    </a>
+                                </div>
+                            <?php endif; ?>
 
                         </div>
                         <!-- FIN COLONNE DROITE -->
@@ -412,11 +464,9 @@ if ($isComplet) {
                             </a>
                         </div>
                     </div>
-
                 <?php endif; ?>
 
-                <?php if(!$profil_a_afficher && $isComplet && $nbPolycoeursAujourdhui > 0): ?>
-
+                <?php if (!$profil_a_afficher && $isComplet && $peutDecouvrir): ?>
                     <div class="card profile-card border-0 rounded-4 p-4 ms-0 me-auto" style="max-width: 480px;">
                         <div class="card-body p-2">
                             <div class="display-5 mb-3">💗</div>
@@ -428,7 +478,7 @@ if ($isComplet) {
                     </div>
                 <?php endif; ?>
 
-                <?php if ($isComplet && $nbPolycoeursAujourdhui <= 0 && $profil_a_afficher): ?>
+                <?php if ($isComplet && !$peutDecouvrir && $profil_a_afficher): ?>
                     <div class="card profile-card border-0 rounded-4 p-4 ms-0 me-auto" style="max-width: 480px;">
                         <div class="card-body p-2">
                             <div class="display-5 mb-3">💔</div>
@@ -449,11 +499,10 @@ if ($isComplet) {
                             <li>Découvre qui t'a liké</li>
                             <li>Filtres supplémentaires</li>
                         </ul>
-                        <a href="premium.html" class="btn bg-white text-pink w-100 py-2">
+                        <a href="premium.php" class="btn bg-white text-pink w-100 py-2">
                             Découvrir PolyPremium
                         </a>
                     </div>
-
                 <?php endif; ?>
             </div>
         </main>
@@ -461,9 +510,6 @@ if ($isComplet) {
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-
-    </script>
 </body>
 
 </html>
