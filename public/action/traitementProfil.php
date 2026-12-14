@@ -1,10 +1,5 @@
 <?php
-session_start();
-
-if (!isset($_SESSION['numero_etudiant'])) {
-    header('Location: ./../connexion.php');
-    exit;
-}
+require_once __DIR__ . '/includes/verifUtilisateur.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ./../profil.php');
@@ -28,24 +23,16 @@ if ($prenom === "" || $nom === "" || $date_naissance === "" || $ecole_id === "" 
     header('Location: ./../profil.php?erreur=champs');
     exit;
 }
+
 $isComplet = true;
+
 if($prenom === "" || $nom === "" || $date_naissance === "" || $ecole_id === "" || $genre === "" || $ville === "" || $filiere === "" || $promo === "" || $genre_recherche === "" || empty($interetsChoisis) || $bio === "") {
     $isComplet = false;
 }
 
-mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-$host = 'db';
-$user = "app_user";
-$pass = "app_password";
-$base = "polymatch";
-
-$bdd = null;
+require_once __DIR__ . "./../includes/bdd.php";
 
 try {
-    $bdd = mysqli_connect($host, $user, $pass, $base);
-    mysqli_set_charset($bdd, "utf8mb4");
-
     // Escape
     $numero_etudiant = mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']);
     $prenom          = mysqli_real_escape_string($bdd, $prenom);
@@ -68,7 +55,8 @@ try {
                   ville='$ville', ecole_id=$ecole_id, filiere='$filiere', promo='$promo', 
                   genre='$genre', genre_recherche='$genre_recherche', est_complet = " . ($isComplet ? '1' : '0') . "
               WHERE numero_etudiant='$numero_etudiant'";
-    mysqli_query($bdd, $query);
+    
+              mysqli_query($bdd, $query);
 
     // 2. Suppression des anciens centres d'intérêt
     $query_delete = "DELETE FROM utilisateur_interets WHERE utilisateur_numero = '$numero_etudiant'";

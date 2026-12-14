@@ -9,18 +9,7 @@ if ($num_etudiant === "" || $password === "") {
     exit;
 }
 
-// Connexion à la base de données
-$host = 'db';
-$user = "app_user";
-$pass = "app_password";
-$base = "polymatch";
-
-$bdd = mysqli_connect($host, $user, $pass, $base);
-if (!$bdd) {
-    die('Echec de connexion au serveur de base de données:' . mysqli_connect_error() . ' ' . mysqli_connect_errno());
-}
-
-mysqli_set_charset($bdd, "utf8");
+require_once __DIR__ . "./../includes/bdd.php";
 
 // Échappement des chaînes
 $numEtudiantSql = mysqli_real_escape_string($bdd, $num_etudiant);
@@ -35,6 +24,7 @@ if ($result === false) {
 }
 if (mysqli_num_rows($result) > 0) {
     $user = mysqli_fetch_assoc($result);
+    //enregistrement de toutes les sessions utiles pour le site
     $_SESSION['numero_etudiant'] = $user['numero_etudiant'];
     $_SESSION['role'] = $user['role'];
     $_SESSION['prenom'] = $user['prenom'];

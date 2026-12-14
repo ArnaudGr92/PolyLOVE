@@ -1,9 +1,5 @@
 <?php
-session_start();
-if (!isset($_SESSION['numero_etudiant'])) {
-    header('Location: ./connexion.php');
-    exit();
-}
+require_once __DIR__ . '/includes/verifUtilisateur.php';
 
 //recuperer les données
 $res = (int)($_POST['choix'] ?? '');
@@ -14,18 +10,7 @@ if ($res == '' || $cible_num == '') {
     exit();
 }
 
-//BDD connexion
-$host = 'db';
-$user = 'app_user';
-$pass = 'app_password';
-$base = 'polymatch';
-
-$bdd = mysqli_connect($host, $user, $pass, $base);
-if (!$bdd) {
-    die('Echec de connexion au serveur de base de données: ' . mysqli_connect_error() . ' ' . mysqli_connect_errno());
-}
-
-mysqli_set_charset($bdd, 'utf8mb4');
+require_once __DIR__ . "./../includes/bdd.php";
 
 $numSql = mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']);
 
