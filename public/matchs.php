@@ -114,6 +114,7 @@ if ($stmtMatchs) {
 ?>
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -124,146 +125,166 @@ if ($stmtMatchs) {
     <!-- CSS personnalisé -->
     <link rel="stylesheet" href="css/style.css">
 </head>
+
 <body class="overflow-x-hidden">
 
-<div class="d-flex flex-column flex-md-row min-vh-100">
+    <div class="d-flex flex-column flex-md-row min-vh-100">
 
-    <!-- BARRE LATÉRALE -->
-    <aside class="sidebar d-flex flex-column p-3 p-md-4 sticky-md-top vh-md-100">
-        <div class="mb-4 px-2">
-            <a href="index.html" class="d-inline-block">
-                <img src="images/logo.png" alt="Logo PolyLOVE" width="160">
-            </a>
-            <small class="d-block text-muted-custom mt-1">La rencontre entre Polytech</small>
-        </div>
-
-        <p class="text-uppercase fw-bold text-muted-custom small px-2 mb-2 d-none d-md-block" style="letter-spacing: 1px;">
-            Menu principal
-        </p>
-
-        <nav class="nav flex-row flex-md-column gap-1 mb-md-4 overflow-x-auto flex-nowrap">
-            <a href="accueil.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                <span>🏠</span> <span>Accueil</span>
-            </a>
-            <a href="polycoeurs.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                <span>❤️</span> <span>Mes PolyCœurs</span>
-            </a>
-            <a href="matchs.php" class="nav-link active d-flex align-items-center gap-2 px-3 py-2">
-                <span>💞</span> <span>Mes PolyMatchs</span>
-            </a>
-            <a href="messages.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                <span>💬</span> <span>Messages</span>
-            </a>
-        </nav>
-
-        <p class="text-uppercase fw-bold text-muted-custom small px-2 mb-2 d-none d-md-block" style="letter-spacing: 1px;">
-            Mon espace
-        </p>
-
-        <nav class="nav flex-column gap-1 d-none d-md-flex">
-            <a href="profil.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                <span>👤</span> <span>Mon profil</span>
-            </a>
-            <a href="modifier-profil.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                <span>⚙️</span> <span>Paramètres</span>
-            </a>
-        </nav>
-
-        <div class="mt-auto pt-3 border-top d-none d-md-block">
-            <div class="d-flex align-items-center gap-3">
-                <img src="<?= $photoMeUrl ?>"
-                     alt="Photo de profil" class="avatar avatar-sm object-fit-cover">
-                <div>
-                    <strong class="d-block small"><?= $prenomMe . ($nomMe ? ' ' . $nomMe : '') ?></strong>
-                    <span class="text-muted-custom" style="font-size: 11px;"><?= $roleMe ?></span>
-                </div>
+        <!-- BARRE LATÉRALE -->
+        <aside class="sidebar d-flex flex-column p-3 p-md-4 sticky-md-top vh-md-100">
+            <div class="mb-4 px-2">
+                <a href="index.html" class="d-inline-block">
+                    <img src="images/logo.png" alt="Logo PolyLOVE" width="160">
+                </a>
+                <small class="d-block text-muted-custom mt-1">La rencontre entre Polytech</small>
             </div>
-            <a href="connexion.php" class="btn btn-pink-soft w-100 mt-3 py-2">
-                ↪ Déconnexion
-            </a>
-        </div>
-    </aside>
 
-    <!-- CONTENU PRINCIPAL : UNIQUEMENT LES MATCHS -->
-    <main class="flex-grow-1 p-3 p-sm-4 p-lg-5">
-        <div class="container-xl">
+            <p class="text-uppercase fw-bold text-muted-custom small px-2 mb-2 d-none d-md-block" style="letter-spacing: 1px;">
+                Menu principal
+            </p>
 
-            <div class="card p-4 p-md-5">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
+            <nav class="nav flex-row flex-md-column gap-1 mb-md-4 overflow-x-auto flex-nowrap">
+                <a href="accueil.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
+                    <span>🏠</span> <span>Accueil</span>
+                </a>
+                <a href="polycoeurs.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
+                    <span>❤️</span> <span>Mes PolyCœurs</span>
+                </a>
+                <a href="matchs.php" class="nav-link active d-flex align-items-center gap-2 px-3 py-2">
+                    <span>💞</span> <span>Mes PolyMatchs</span>
+                </a>
+                <a href="messages.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
+                    <span>💬</span> <span>Messages</span>
+                </a>
+            </nav>
+
+            <p class="text-uppercase fw-bold text-muted-custom small px-2 mb-2 d-none d-md-block" style="letter-spacing: 1px;">
+                Mon espace
+            </p>
+
+            <nav class="nav flex-column gap-1 d-none d-md-flex">
+                <a href="profil.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
+                    <span>👤</span> <span>Mon profil</span>
+                </a>
+                <a href="modifier-profil.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
+                    <span>⚙️</span> <span>Paramètres</span>
+                </a>
+            </nav>
+
+            <div class="mt-auto pt-3 border-top d-none d-md-block">
+                <div class="d-flex align-items-center gap-3">
+                    <img src="<?= $photoMeUrl ?>"
+                        alt="Photo de profil" class="avatar avatar-sm object-fit-cover">
                     <div>
-                        <h1 class="h3 fw-bolder mb-1">
-                            Tes PolyMatchs <span class="text-pink">💞</span>
-                        </h1>
-                        <p class="text-muted-custom small mb-0">
-                            Quand deux PolyLoveurs s'envoient un PolyCœur, c'est un PolyMatch !
-                        </p>
+                        <strong class="d-block small"><?= $prenomMe . ($nomMe ? ' ' . $nomMe : '') ?></strong>
+                        <span class="text-muted-custom" style="font-size: 11px;"><?= $roleMe ?></span>
                     </div>
-                    <span class="badge rounded-pill px-3 py-2 fw-semibold"
-                          style="background-color: var(--bg-tint); color: var(--pink-dark);">
-                        <?= count($matchs) ?> match<?= count($matchs) > 1 ? 's' : '' ?>
-                    </span>
+                </div>
+                <a href="connexion.php" class="btn btn-pink-soft w-100 mt-3 py-2">
+                    ↪ Déconnexion
+                </a>
+            </div>
+        </aside>
+
+        <!-- CONTENU PRINCIPAL : UNIQUEMENT LES MATCHS -->
+        <main class="flex-grow-1 p-3 p-sm-4 p-lg-5">
+            <div class="container-xl">
+
+                <div class="card p-4 p-md-5">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
+                        <div>
+                            <h1 class="h3 fw-bolder mb-1">
+                                Tes PolyMatchs <span class="text-pink">💞</span>
+                            </h1>
+                            <p class="text-muted-custom small mb-0">
+                                Quand deux PolyLoveurs s'envoient un PolyCœur, c'est un PolyMatch !
+                            </p>
+                        </div>
+                        <span class="badge rounded-pill px-3 py-2 fw-semibold"
+                            style="background-color: var(--bg-tint); color: var(--pink-dark);">
+                            <?= count($matchs) ?> match<?= count($matchs) > 1 ? 's' : '' ?>
+                        </span>
+                    </div>
+
+                    <?php if (!empty($matchs)): ?>
+                        <div class="row g-4" id="matches">
+                            <?php foreach ($matchs as $m): ?>
+                                <?php
+                                $prenomMatch = htmlspecialchars($m['prenom'] ?? '', ENT_QUOTES, 'UTF-8');
+                                $nomMatch = htmlspecialchars($m['nom'] ?? '', ENT_QUOTES, 'UTF-8');
+                                $ageMatch = calculerAge($m['date_naissance'] ?? null);
+                                $titreMatch = $prenomMatch . ($nomMatch ? ' ' . $nomMatch : '') . ($ageMatch !== null ? ', ' . $ageMatch . ' ans' : '');
+                                $numeroMatch = htmlspecialchars((string) ($m['numero_etudiant'] ?? ''), ENT_QUOTES, 'UTF-8');
+                                $ecoleMatch = htmlspecialchars($m['ecole_nom'] ?? 'École non renseignée', ENT_QUOTES, 'UTF-8');
+                                $formationParts = array_filter([
+                                    $m['promo'] && $m['promo'] !== 'Non renseignée' ? $m['promo'] : null,
+                                    $m['filiere'] ?: null,
+                                    $m['ville'] ?: ($m['ecole_ville'] ?: null),
+                                ]);
+                                $sousTitre = $ecoleMatch . (!empty($formationParts) ? ' • ' . htmlspecialchars(implode(' • ', $formationParts), ENT_QUOTES, 'UTF-8') : '');
+
+                                $bioMatch = trim((string) ($m['bio'] ?? ''));
+                                $bioAffichage = $bioMatch !== '' ? htmlspecialchars($bioMatch, ENT_QUOTES, 'UTF-8') : 'Aucune bio renseignée.';
+
+                                $rawPhotoMatch = !empty($m['photo_profil']) ? $m['photo_profil'] : ($m['photo_galerie'] ?? null);
+                                $photoMatchUrl = htmlspecialchars(resolvePhotoUrl($rawPhotoMatch), ENT_QUOTES, 'UTF-8');
+
+                                $dateMatchFormatted = !empty($m['date_match'])
+                                    ? date('d/m/Y', strtotime($m['date_match']))
+                                    : '';
+                                ?>
+                                <div class="col-md-6 col-xl-4">
+                                    <article class="card text-center h-100 p-4 border" style="background-color: #FFFBFD;">
+                                        <img class="avatar mx-auto mb-3 border border-4 border-white shadow-sm object-fit-cover"
+                                            style="width: 100px; height: 100px;"
+                                            src="<?= $photoMatchUrl ?>"
+                                            alt="<?= $prenomMatch ?>">
+                                        <h3 class="h5 fw-bold mb-1"><?= $titreMatch ?></h3>
+                                        <p class="small text-muted-custom mb-3"><?= $sousTitre ?></p>
+                                        <div class="mb-3">
+                                            <span class="badge rounded-pill px-3 py-2 fw-semibold"
+                                                style="background-color: var(--bg-tint); color: var(--pink-dark);">
+                                                Match 💞<?= $dateMatchFormatted ? ' • ' . $dateMatchFormatted : '' ?>
+                                            </span>
+                                        </div>
+                                        <form action="action/traitementRdv.php" method="post" class="mt-auto pt-3 border-top">
+                                            <input type="hidden" name="invite" value="<?= htmlspecialchars((string) ($m['numero_etudiant'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
+
+                                            <div class="p-3 rounded-4" style="background-color: var(--bg-tint);">
+                                                <input type="hidden" name="receveur" value="<?= htmlspecialchars((string) ($numeroMatch), ENT_QUOTES, 'UTF-8') ?>">
+                                                <label for="date_rdv" class="form-label small fw-semibold d-block mb-2" style="color: var(--pink-dark);">
+                                                    📅 Proposer un rendez-vous
+                                                </label>
+
+                                                <input type="date"
+                                                    name="date_rdv"
+                                                    id="date_rdv"
+                                                    min="<?= date('Y-m-d') ?>"
+                                                    class="form-control form-control-sm text-center rounded-pill border-0 shadow-sm mb-2 py-2"
+                                                    required>
+
+                                                <button type="submit" class="btn btn-pink btn-sm w-100 rounded-pill py-2 fw-semibold">
+                                                    💌 Envoyer l'invitation
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </article>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?>
+                        <p class="text-muted-custom mb-0">
+                            Tu n'as encore aucun PolyMatch pour le moment.
+                        </p>
+                    <?php endif; ?>
                 </div>
 
-                <?php if (!empty($matchs)): ?>
-                    <div class="row g-4" id="matches">
-                        <?php foreach ($matchs as $m): ?>
-                            <?php
-                            $prenomMatch = htmlspecialchars($m['prenom'] ?? '', ENT_QUOTES, 'UTF-8');
-                            $nomMatch = htmlspecialchars($m['nom'] ?? '', ENT_QUOTES, 'UTF-8');
-                            $ageMatch = calculerAge($m['date_naissance'] ?? null);
-                            $titreMatch = $prenomMatch . ($nomMatch ? ' ' . $nomMatch : '') . ($ageMatch !== null ? ', ' . $ageMatch . ' ans' : '');
-
-                            $ecoleMatch = htmlspecialchars($m['ecole_nom'] ?? 'École non renseignée', ENT_QUOTES, 'UTF-8');
-                            $formationParts = array_filter([
-                                $m['promo'] && $m['promo'] !== 'Non renseignée' ? $m['promo'] : null,
-                                $m['filiere'] ?: null,
-                                $m['ville'] ?: ($m['ecole_ville'] ?: null),
-                            ]);
-                            $sousTitre = $ecoleMatch . (!empty($formationParts) ? ' • ' . htmlspecialchars(implode(' • ', $formationParts), ENT_QUOTES, 'UTF-8') : '');
-
-                            $bioMatch = trim((string) ($m['bio'] ?? ''));
-                            $bioAffichage = $bioMatch !== '' ? htmlspecialchars($bioMatch, ENT_QUOTES, 'UTF-8') : 'Aucune bio renseignée.';
-
-                            $rawPhotoMatch = !empty($m['photo_profil']) ? $m['photo_profil'] : ($m['photo_galerie'] ?? null);
-                            $photoMatchUrl = htmlspecialchars(resolvePhotoUrl($rawPhotoMatch), ENT_QUOTES, 'UTF-8');
-
-                            $dateMatchFormatted = !empty($m['date_match'])
-                                ? date('d/m/Y', strtotime($m['date_match']))
-                                : '';
-                            ?>
-                            <div class="col-md-6 col-xl-4">
-                                <article class="card text-center h-100 p-4 border" style="background-color: #FFFBFD;">
-                                    <img class="avatar mx-auto mb-3 border border-4 border-white shadow-sm object-fit-cover"
-                                         style="width: 100px; height: 100px;"
-                                         src="<?= $photoMatchUrl ?>"
-                                         alt="<?= $prenomMatch ?>">
-                                    <h3 class="h5 fw-bold mb-1"><?= $titreMatch ?></h3>
-                                    <p class="small text-muted-custom mb-3"><?= $sousTitre ?></p>
-                                    <div class="mb-3">
-                                        <span class="badge rounded-pill px-3 py-2 fw-semibold"
-                                              style="background-color: var(--bg-tint); color: var(--pink-dark);">
-                                            Match 💞<?= $dateMatchFormatted ? ' • ' . $dateMatchFormatted : '' ?>
-                                        </span>
-                                    </div>
-                                    <p class="small text-muted-custom mb-0">
-                                        « <?= $bioAffichage ?> »
-                                    </p>
-                                </article>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                <?php else: ?>
-                    <p class="text-muted-custom mb-0">
-                        Tu n'as encore aucun PolyMatch pour le moment.
-                    </p>
-                <?php endif; ?>
             </div>
+        </main>
 
-        </div>
-    </main>
+    </div>
 
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

@@ -19,8 +19,8 @@ INSERT INTO ecoles (nom, ville, logo) VALUES
 ('Polytech Tours', 'Tours', 'img/ecoles/tours.png');
 
 INSERT INTO utilisateurs (numero_etudiant, password, prenom, nom, date_naissance, genre, ecole_id, role) VALUES
-('123456789', 'admin123', 'Arnaud', 'Admin', '2006-03-13', 'homme', 14, 'polyadmin'),
-('12345678', 'arnaudgrand', 'Arnaud', 'Grandchamp', '2006-03-13', 'homme', 14, 'polyloveur');
+('123456789', 'admin123', 'Arnaud', 'Admin', '2006-03-13', 'homme', 14, 'polyadmin');
+
 
 
 
@@ -56,6 +56,26 @@ INSERT INTO interets (intitule, icone) VALUES
 ('Bénévolat', '🤝'),
 ('Animaux', '🐶'),
 ('Humour & Second degré', '😂');
+
+-- COMPTE ARNAUD
+
+INSERT INTO utilisateurs (
+    numero_etudiant, password, prenom, nom, date_naissance,
+    genre, genre_recherche, bio, ville, ecole_id,
+    filiere, photo_profil, promo, role, est_complet
+) VALUES (
+    '12345678', 'arnaudgrand', 'Arnaud', 'Grandchamp', '2006-03-13',
+    'homme', 'femme',
+    'Étudiant en informatique à Polytech Paris-Saclay',
+    'Antony', 14, 'Informatique', NULL, 'ET3', 'polyloveur', TRUE
+);
+
+-- Centres d'intérêt associés à ton compte
+INSERT IGNORE INTO utilisateur_interets (utilisateur_numero, interet_id) VALUES
+('12345678', 1),  -- Football
+('12345678', 2),  -- Sport & Muscu
+('12345678', 11), -- Tech & Code
+('12345678', 15); -- Voyages
 
 
 -- Utilisateur fictif : 
@@ -250,3 +270,197 @@ INSERT IGNORE INTO utilisateur_interets (utilisateur_numero, interet_id) VALUES
 ('20260022', 1), ('20260022', 3), ('20260022', 11), ('20260022', 15),
 ('20260023', 4), ('20260023', 5), ('20260023', 13), ('20260023', 21), ('20260023', 22),
 ('20260024', 2), ('20260024', 6), ('20260024', 16), ('20260024', 19);
+
+
+
+-- Interactions et PolyCœurs de test
+INSERT IGNORE INTO interactions (utilisateur_source, utilisateur_cible, est_polyCoeur) VALUES
+-- 1. PolyMatchs déjà réciproques avec ton compte (12345678) -> visibles dans matchs.php
+('12345678', '20260001', 1),
+('20260001', '12345678', 1),
+
+('12345678', '20260013', 1),
+('20260013', '12345678', 1),
+
+('12345678', '20260019', 1),
+('20260019', '12345678', 1),
+
+-- 2. Elles t'ont déjà envoyé un PolyCœur -> déclenchera un match dès que tu cliques sur ♥ dans decouvrir.php
+('20260003', '12345678', 1),
+('20260015', '12345678', 1),
+('20260021', '12345678', 1),
+
+
+-- 4. Profil passé par toi (0) -> ne réapparaîtra pas dans decouvrir.php
+('12345678', '20260009', 0),
+
+-- 5. Matchs et interactions entre utilisateurs fictifs (si tu te connectes avec un compte test)
+('20260002', '20260005', 1),
+('20260005', '20260002', 1),
+
+('20260007', '20260023', 1),
+('20260023', '20260007', 1),
+
+('20260008', '20260020', 1),
+('20260020', '20260008', 1),
+
+('20260014', '20260017', 1),
+('20260004', '20260003', 1),
+('20260010', '20260011', 0);
+
+
+
+
+-- Nouveaux utilisateurs fictifs
+INSERT INTO utilisateurs (
+    numero_etudiant, password, prenom, nom, date_naissance,
+    genre, genre_recherche, bio, ville, ecole_id,
+    filiere, photo_profil, promo, role, est_complet
+) VALUES
+(
+    '20260025', 'test1234', 'Eva', 'Morel', '2005-05-19',
+    'femme', 'homme',
+    'Étudiante à Saclay, fan de volley, de cinéma indépendant et de cafés après les cours.',
+    'Orsay', 14, 'Informatique', NULL, 'ET3', 'polyloveur', TRUE
+),
+(
+    '20260026', 'test1234', 'Margaux', 'Lambert', '2004-10-12',
+    'femme', 'homme',
+    'Entre deux projets de robotique, je cherche un partenaire pour tester les meilleures adresses brunch.',
+    'Paris', 15, 'Robotique', NULL, 'ET4', 'polypremium', TRUE
+),
+(
+    '20260027', 'test1234', 'Alice', 'Fontaine', '2006-03-27',
+    'femme', 'tous',
+    'PeiP2 à Saclay ! Toujours partante pour une balade en vallée de Chevreuse ou une soirée jeux.',
+    'Bures-sur-Yvette', 14, 'Parcours préparatoire', NULL, 'PeiP2', 'polyloveur', TRUE
+),
+(
+    '20260028', 'test1234', 'Nina', 'Caron', '2005-01-08',
+    'femme', 'homme',
+    'Alternante en biotechnologies, passionnée de voyages, de photo et de concerts.',
+    'Massy', 14, 'Biotechnologies', NULL, 'APP3', 'polycupidon', TRUE
+),
+(
+    '20260029', 'test1234', 'Lucie', 'Gauthier', '2006-07-14',
+    'femme', 'homme',
+    'Fan d''escalade, de cuisine italienne et de séries SF. Dispo pour un verre sur Paris ou Orsay !',
+    'Palaiseau', 14, 'Photonique', NULL, 'PeiP2', 'polyloveur', TRUE
+),
+(
+    '20260030', 'test1234', 'Jade', 'Perrin', '2004-12-03',
+    'femme', 'tous',
+    'Amoureuse de musique live, de randonnée et de pâtisserie maison.',
+    'Lille', 6, 'Génie Biologique', NULL, 'ET4', 'polyloveur', TRUE
+),
+(
+    '20260031', 'test1234', 'Soline', 'Barbier', '2005-09-22',
+    'femme', 'homme',
+    'Nouvelle en ET3, j''adore courir le dimanche matin et découvrir de nouveaux restos.',
+    'Antony', 14, 'Matériaux', NULL, 'ET3', 'polyloveur', TRUE
+),
+(
+    '20260032', 'test1234', 'Paul', 'Renaud', '2005-04-04',
+    'homme', 'femme',
+    'Fan de foot, de jeux vidéo et de road-trips entre potes.',
+    'Orsay', 14, 'Informatique', NULL, 'ET3', 'polyloveur', TRUE
+);
+
+-- Centres d'intérêt des nouveaux utilisateurs
+INSERT IGNORE INTO utilisateur_interets (utilisateur_numero, interet_id) VALUES
+('20260025', 7), ('20260025', 11), ('20260025', 20), ('20260025', 24),
+('20260026', 11), ('20260026', 17), ('20260026', 20), ('20260026', 23),
+('20260027', 4), ('20260027', 19), ('20260027', 21), ('20260027', 24),
+('20260028', 9), ('20260028', 13), ('20260028', 15), ('20260028', 18),
+('20260029', 5), ('20260029', 7), ('20260029', 16), ('20260029', 17),
+('20260030', 4), ('20260030', 8), ('20260030', 9), ('20260030', 16),
+('20260031', 3), ('20260031', 17), ('20260031', 20), ('20260031', 22),
+('20260032', 1), ('20260032', 10), ('20260032', 15), ('20260032', 18);
+
+
+
+-- Nouvelles interactions pour multiplier les matchs et tests
+INSERT IGNORE INTO interactions (utilisateur_source, utilisateur_cible, est_polyCoeur) VALUES
+-- 4 nouveaux PolyMatchs réciproques avec ton compte (12345678)
+('12345678', '20260025', 1),
+('20260025', '12345678', 1),
+
+('12345678', '20260026', 1),
+('20260026', '12345678', 1),
+
+('12345678', '20260027', 1),
+('20260027', '12345678', 1),
+
+('12345678', '20260028', 1),
+('20260028', '12345678', 1),
+
+-- Nouveaux PolyCœurs reçus (match immédiat au clic sur ♥ dans decouvrir.php)
+('20260029', '12345678', 1),
+('20260030', '12345678', 1),
+
+-- Interactions entre comptes secondaires
+('20260032', '20260031', 1),
+('20260031', '20260032', 1);
+
+
+-- Rendez-vous de test (dates futures par rapport à décembre 2026 + 1 passé pour tester le filtre)
+INSERT INTO rendez_vous (utilisateur_proposeur, utilisateur_invite, date_rdv, lieu, message, statut) VALUES
+-- 1. Invitations REÇUES en attente (onglet "Invitations reçues" -> boutons Accepter / Refuser)
+(
+    '20260001', '12345678', '2026-12-18 17:30:00',
+    'Café devant Polytech Paris-Saclay',
+    'Salut Arnaud ! Ça te dit qu''on prenne un café après les cours vendredi ?',
+    'en_attente'
+),
+(
+    '20260025', '12345678', '2026-12-21 19:00:00',
+    'Cinéma Le Palace, Orsay',
+    'On se fait une séance ciné lundi soir ?',
+    'en_attente'
+),
+
+-- 2. RDV CONFIRMÉS à venir (onglet "RDV confirmés")
+(
+    '12345678', '20260013', '2026-12-20 11:30:00',
+    'Brunch à Massy-Palaiseau',
+    'Partante pour un brunch dimanche midi ?',
+    'accepte'
+),
+(
+    '20260019', '12345678', '2026-12-27 18:00:00',
+    'Place du Châtelet, Paris',
+    'Je passe sur Paris pendant les vacances, on va boire un verre !',
+    'accepte'
+),
+
+-- 3. Invitation ENVOYÉE en attente (onglet "Invitations envoyées" -> bouton Annuler)
+(
+    '12345678', '20260026', '2026-12-22 18:30:00',
+    'Quartier Latin, Paris',
+    'Dispo mardi prochain pour aller tester une bonne adresse ?',
+    'en_attente'
+),
+
+-- 4. RDV REFUSÉ à venir (onglet "Refusés / Annulés")
+(
+    '20260028', '12345678', '2026-12-19 14:00:00',
+    'Parc de Sceaux',
+    'Balade au parc samedi après-midi ?',
+    'refuse'
+),
+
+-- 5. RDV PASSÉ (ne doit PAS s'afficher dans polyRdv.php grâce à DATE(date_rdv) >= CURDATE())
+(
+    '12345678', '20260001', '2026-11-28 16:00:00',
+    'Bibliothèque Universitaire',
+    'Révisions ensemble',
+    'accepte'
+),
+
+-- 6. RDV entre utilisateurs secondaires (pour tester avec le compte 20260002 / test1234)
+(
+    '20260002', '20260005', '2026-12-23 20:00:00',
+    'Pizzeria du centre, Lyon',
+    'On teste la meilleure pizza de Lyon ?',
+    'en_attente'
+);

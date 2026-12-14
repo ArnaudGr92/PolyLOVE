@@ -86,3 +86,20 @@ CREATE TABLE interactions (
     CONSTRAINT fk_inter_cible FOREIGN KEY (utilisateur_cible)
         REFERENCES utilisateurs(numero_etudiant) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
+CREATE TABLE rendez_vous (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    utilisateur_proposeur VARCHAR(20) NOT NULL,
+    utilisateur_invite VARCHAR(20) NOT NULL,
+    date_rdv DATETIME NOT NULL,
+    lieu VARCHAR(150) NOT NULL,
+    message TEXT NULL,
+    statut ENUM('en_attente', 'accepte', 'refuse', 'annule') NOT NULL DEFAULT 'en_attente',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_rdv_proposeur FOREIGN KEY (utilisateur_proposeur)
+        REFERENCES utilisateurs(numero_etudiant) ON DELETE CASCADE,
+    CONSTRAINT fk_rdv_invite FOREIGN KEY (utilisateur_invite)
+        REFERENCES utilisateurs(numero_etudiant) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
