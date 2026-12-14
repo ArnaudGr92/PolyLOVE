@@ -41,8 +41,6 @@ CREATE TABLE utilisateurs (
     CONSTRAINT fk_utilisateur_ecole FOREIGN KEY (ecole_id) REFERENCES ecoles(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-
-
 CREATE TABLE photos (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     utilisateur_numero VARCHAR(20) NOT NULL,

@@ -47,6 +47,9 @@ $sidebarPhoto = htmlspecialchars($sidebarPhoto, ENT_QUOTES, 'UTF-8');
         <a href="profil.php" class="<?= $pageActuelle === 'profil.php' || $pageActuelle === 'modifier-profil.php'   ? 'active ' : '' ?>nav-link d-flex align-items-center gap-2 px-3 py-2">
             <span>👤</span> <span>Mon profil</span>
         </a>
+        <a href="profil.php" class="<?= $pageActuelle === 'profil.php' || $pageActuelle === 'modifier-profil.php'   ? 'active ' : '' ?>nav-link d-flex align-items-center gap-2 px-3 py-2">
+            <span>💎</span> <span>PolyPremium</span>
+        </a>
     </nav>
 
     <div class="mt-auto pt-3 border-top d-none d-md-block">
