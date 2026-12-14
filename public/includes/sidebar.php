@@ -11,8 +11,20 @@ $sidebarPhoto = $_SESSION['path_img'] ?? 'images/anonymous_user.png';
 $sidebarPhoto = htmlspecialchars($sidebarPhoto, ENT_QUOTES, 'UTF-8');
 ?>
 
+<style>
+    @media (min-width: 768px) {
+        .sidebar {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            align-self: flex-start;
+            overflow-y: auto;
+        }
+    }
+</style>
+
 <!-- BARRE LATÉRALE -->
-<aside class="sidebar d-flex flex-column p-3 p-md-4 sticky-md-top vh-md-100">
+<aside class="sidebar d-flex flex-column p-3 p-md-4">
     <div class="mb-4 px-2">
         <a href="index.html" class="d-inline-block">
             <img src="images/logo.png" alt="Logo PolyLOVE" width="160">
@@ -44,15 +56,15 @@ $sidebarPhoto = htmlspecialchars($sidebarPhoto, ENT_QUOTES, 'UTF-8');
     </p>
 
     <nav class="nav flex-column gap-1 d-none d-md-flex">
-        <a href="profil.php" class="<?= $pageActuelle === 'profil.php' || $pageActuelle === 'modifier-profil.php'   ? 'active ' : '' ?>nav-link d-flex align-items-center gap-2 px-3 py-2">
+        <a href="profil.php" class="<?= $pageActuelle === 'profil.php' || $pageActuelle === 'modifier-profil.php' ? 'active ' : '' ?>nav-link d-flex align-items-center gap-2 px-3 py-2">
             <span>👤</span> <span>Mon profil</span>
         </a>
-        <a href="profil.php" class="<?= $pageActuelle === 'profil.php' || $pageActuelle === 'modifier-profil.php'   ? 'active ' : '' ?>nav-link d-flex align-items-center gap-2 px-3 py-2">
+        <a href="premium.php" class="<?= $pageActuelle === 'premium.php' ? 'active ' : '' ?>nav-link d-flex align-items-center gap-2 px-3 py-2">
             <span>💎</span> <span>PolyPremium</span>
         </a>
     </nav>
 
-    <div class="mt-auto pt-3 border-top d-none d-md-block">
+    <div class="mt-4 pt-3 border-top d-none d-md-block">
         <div class="d-flex align-items-center gap-3">
             <img src="<?= $sidebarPhoto ?>"
                  alt="Photo de profil" class="avatar avatar-sm object-fit-cover">

@@ -7,7 +7,7 @@ require_once __DIR__ . "/includes/bdd.php";
 
 $numero_etudiant = (string) $_SESSION['numero_etudiant'];
 
-//Récuperer les infos depuis la session
+// Récuperer les infos depuis la session
 $prenomUser = $_SESSION['prenom'] ?? '';
 $nomUser    = $_SESSION['nom'] ?? '';
 $roleUser   = $_SESSION['role'];
@@ -40,19 +40,48 @@ $sqlMatchs = "SELECT u.numero_etudiant, u.prenom, u.nom, u.date_naissance, u.gen
 
 $stmtMatchs = mysqli_prepare($bdd, $sqlMatchs);
 
-
 if ($stmtMatchs) {
     mysqli_stmt_bind_param($stmtMatchs, "s", $numero_etudiant);
     mysqli_stmt_execute($stmtMatchs);
-    
+
     $resMatchs = mysqli_stmt_get_result($stmtMatchs);
-    
+
     if ($resMatchs) {
         while ($row = mysqli_fetch_assoc($resMatchs)) {
-            $matchs[] = $row; //créer un tableau contenant tous les matchs
+            $matchs[] = $row;
         }
     }
     mysqli_stmt_close($stmtMatchs);
+}
+
+// Récupération des RDV actifs (en attente ou validés à venir) indexés par l'autre étudiant
+$rdvActifs = [];
+$sqlRdv = "SELECT utilisateur_proposeur, utilisateur_invite, statut, date_rdv, lieu
+           FROM rendez_vous
+           WHERE (utilisateur_proposeur = ? OR utilisateur_invite = ?)
+             AND (statut = 'en_attente' OR (statut = 'accepte' AND date_rdv >= CURDATE()))
+           ORDER BY FIELD(statut, 'accepte', 'en_attente'), date_rdv ASC";
+
+$stmtRdv = mysqli_prepare($bdd, $sqlRdv);
+
+if ($stmtRdv) {
+    mysqli_stmt_bind_param($stmtRdv, "ss", $numero_etudiant, $numero_etudiant);
+    mysqli_stmt_execute($stmtRdv);
+
+    $resRdv = mysqli_stmt_get_result($stmtRdv);
+
+    if ($resRdv) {
+        while ($row = mysqli_fetch_assoc($resRdv)) {
+            $autreUser = ($row['utilisateur_proposeur'] === $numero_etudiant)
+                ? $row['utilisateur_invite']
+                : $row['utilisateur_proposeur'];
+
+            if (!isset($rdvActifs[$autreUser])) {
+                $rdvActifs[$autreUser] = $row;
+            }
+        }
+    }
+    mysqli_stmt_close($stmtRdv);
 }
 
 mysqli_close($bdd);
@@ -107,28 +136,29 @@ mysqli_close($bdd);
                                 $nomMatch = htmlspecialchars($m['nom'] ?? '', ENT_QUOTES, 'UTF-8');
                                 $ageMatch = calculerAge($m['date_naissance'] ?? null);
                                 $titreMatch = $prenomMatch . ($nomMatch ? ' ' . $nomMatch : '') . ($ageMatch !== null ? ', ' . $ageMatch . ' ans' : '');
-                                $numeroMatch = htmlspecialchars((string) ($m['numero_etudiant'] ?? ''), ENT_QUOTES, 'UTF-8');
+                                $numBrutMatch = (string) ($m['numero_etudiant'] ?? '');
+                                $numeroMatch = htmlspecialchars($numBrutMatch, ENT_QUOTES, 'UTF-8');
                                 $ecoleMatch = htmlspecialchars($m['ecole_nom'] ?? 'École non renseignée', ENT_QUOTES, 'UTF-8');
-                                
+
                                 $formationParts = array_filter([
                                     $m['promo'] && $m['promo'] !== 'Non renseignée' ? $m['promo'] : null,
                                     $m['filiere'] ?: null,
                                     $m['ville'] ?: ($m['ecole_ville'] ?: null),
                                 ]);
-                               
+
                                 $sousTitre = $ecoleMatch . (!empty($formationParts) ? ' • ' . htmlspecialchars(implode(' • ', $formationParts), ENT_QUOTES, 'UTF-8') : '');
 
-                                $bioAffichage = trim((string) $m['bio']) ?? 'Aucune bio renseignée.';
-                                
                                 $photoMatch = !empty($m['photo_profil'])
-                                ? '/uploads/profils/' . $m['photo_profil']
-                                : '/images/anonymous_user.png';
+                                    ? '/uploads/profils/' . $m['photo_profil']
+                                    : '/images/anonymous_user.png';
 
                                 $dateMatchFormatted = !empty($m['date_match'])
                                     ? date('d/m/Y', strtotime($m['date_match']))
                                     : '';
+
+                                $rdvExistant = $rdvActifs[$numBrutMatch] ?? null;
                                 ?>
-                                
+
                                 <div class="col-md-6 col-xl-4">
                                     <article class="card text-center h-100 p-4 border" style="background-color: #FFFBFD;">
                                         <img class="avatar mx-auto mb-3 border border-4 border-white shadow-sm object-fit-cover"
@@ -143,27 +173,65 @@ mysqli_close($bdd);
                                                 Match 💞<?= $dateMatchFormatted ? ' • ' . $dateMatchFormatted : '' ?>
                                             </span>
                                         </div>
-                                        <form action="action/traitementRdv.php" method="post" class="mt-auto pt-3 border-top">
-                                            <input type="hidden" name="invite" value="<?= htmlspecialchars((string) ($m['numero_etudiant'] ?? ''), ENT_QUOTES, 'UTF-8') ?>">
 
-                                            <div class="p-3 rounded-4" style="background-color: var(--bg-tint);">
-                                                <input type="hidden" name="receveur" value="<?= htmlspecialchars((string) ($numeroMatch), ENT_QUOTES, 'UTF-8') ?>">
-                                                <label for="date_rdv" class="form-label small fw-semibold d-block mb-2" style="color: var(--pink-dark);">
-                                                    📅 Proposer un rendez-vous
-                                                </label>
-
-                                                <input type="date"
-                                                    name="date_rdv"
-                                                    id="date_rdv"
-                                                    min="<?= date('Y-m-d') ?>"
-                                                    class="form-control form-control-sm text-center rounded-pill border-0 shadow-sm mb-2 py-2"
-                                                    required>
-
-                                                <button type="submit" class="btn btn-pink btn-sm w-100 rounded-pill py-2 fw-semibold">
-                                                    💌 Envoyer l'invitation
-                                                </button>
+                                        <?php if ($rdvExistant !== null): ?>
+                                            <div class="mt-auto pt-2 border-top">
+                                                <div class="p-3 rounded-4" style="background-color: var(--bg-tint);">
+                                                    <?php if ($rdvExistant['statut'] === 'accepte'): ?>
+                                                        <div class="fw-semibold small" style="color: var(--pink-dark);">
+                                                            📅 Vous avez un rdv déjà planifié
+                                                        </div>
+                                                        <small class="text-muted-custom d-block mt-1">
+                                                            Le <?= date('d/m/Y', strtotime($rdvExistant['date_rdv'])) ?> • <?= htmlspecialchars($rdvExistant['lieu'], ENT_QUOTES, 'UTF-8') ?>
+                                                        </small>
+                                                    <?php elseif ($rdvExistant['utilisateur_proposeur'] === $numero_etudiant): ?>
+                                                        <div class="fw-semibold small" style="color: var(--pink-dark);">
+                                                            ⏳ Vous avez déjà envoyé une demande de rdv
+                                                        </div>
+                                                    <?php else: ?>
+                                                        <div class="fw-semibold small mb-2" style="color: var(--pink-dark);">
+                                                            💌 Vous devez répondre à la demande de rdv
+                                                        </div>
+                                                        <a href="polyRdv.php" class="btn btn-pink btn-sm w-100 rounded-pill py-1 fw-semibold">
+                                                            Voir la demande
+                                                        </a>
+                                                    <?php endif; ?>
+                                                </div>
                                             </div>
-                                        </form>
+                                        <?php else: ?>
+                                            <form action="action/traitementRdv.php" method="post" class="mt-auto pt-2 border-top">
+                                                <input type="hidden" name="invite" value="<?= $numeroMatch ?>">
+                                                <input type="hidden" name="receveur" value="<?= $numeroMatch ?>">
+
+                                                <div class="p-2 rounded-4" style="background-color: var(--bg-tint);">
+                                                    <div class="fw-semibold mb-1 px-1" style="color: var(--pink-dark); font-size: 0.8rem;">
+                                                        📅 Proposer un rendez-vous
+                                                    </div>
+
+                                                    <input type="date"
+                                                        name="date_rdv"
+                                                        min="<?= date('Y-m-d') ?>"
+                                                        class="form-control form-control-sm rounded-pill border-0 shadow-sm px-3 mb-1"
+                                                        required>
+
+                                                    <input type="text"
+                                                        name="lieu"
+                                                        maxlength="150"
+                                                        placeholder="📍 Lieu *"
+                                                        class="form-control form-control-sm rounded-pill border-0 shadow-sm px-3 mb-1"
+                                                        required>
+
+                                                    <input type="text"
+                                                        name="message"
+                                                        placeholder="💬 Description (optionnel)"
+                                                        class="form-control form-control-sm rounded-pill border-0 shadow-sm px-3 mb-2">
+
+                                                    <button type="submit" class="btn btn-pink btn-sm w-100 rounded-pill py-1 fw-semibold">
+                                                        💌 Envoyer l'invitation
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        <?php endif; ?>
                                     </article>
                                 </div>
                             <?php endforeach; ?>

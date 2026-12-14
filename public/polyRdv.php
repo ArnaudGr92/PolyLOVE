@@ -252,14 +252,14 @@ $totalAvenir  = count($categoriesRdv['recus']) + count($categoriesRdv['acceptes'
                                             <p class="small fst-italic text-muted-custom bg-white rounded-3 p-2 border mb-3">
                                                 « <?= htmlspecialchars($msgTexte, ENT_QUOTES, 'UTF-8') ?> »
                                             </p>
-                                        <?php endif; ?>
+                                        <?php endif; ?> 
 
                                         <!-- Actions selon la catégorie active -->
                                         <div class="mt-auto pt-3 border-top">
                                             <?php if ($catActive === 'recus'): ?>
-                                                <form action="action/repondreRdv.php" method="post" class="d-flex gap-2">
+                                                <form action="action/traitementRepondreRdv.php" method="post" class="d-flex gap-2">
                                                     <input type="hidden" name="rdv_id" value="<?= (int) $rdv['id'] ?>">
-                                                    <button type="submit" name="decision" value="accepte"
+                                                    <button type="submit" name="decision" value="accepte"id
                                                         class="btn btn-pink btn-sm flex-fill rounded-pill py-2 fw-semibold">
                                                         ✅ Accepter
                                                     </button>
