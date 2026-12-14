@@ -23,10 +23,7 @@ if (
 }
 
 // 3. Connexion et requêtes SQL
-$host = 'db';
-$user = "app_user";
-$pass = "app_password";
-$base = "polymatch";
+require_once __DIR__ . "./../includes/bdd.php";
 
 try {
     $bdd = mysqli_connect($host, $user, $pass, $base);

@@ -1,11 +1,5 @@
-<?php 
-
-session_start();
-
-if (!isset($_SESSION['numero_etudiant'])) {
-    header('Location: connexion.php');
-    exit;
-}
+<?php
+require_once __DIR__ . '/includes/verifUtilisateur.php';
 
 $num_etudiant = $_SESSION['numero_etudiant'];
 $date = $_POST['date_rdv'];
@@ -16,16 +10,7 @@ if (empty($date) || empty($receveur)) {
     exit;
 }
 
-$host = 'db';
-$user = "app_user";
-$pass = "app_password";
-$base = "polymatch";
-
-$bdd = mysqli_connect($host, $user, $pass, $base);
-if (!$bdd) {
-    die('Echec de connexion au serveur de base de données: ' . mysqli_connect_error() . ' ' . mysqli_connect_errno());
-}
-mysqli_set_charset($bdd, "utf8mb4");
+require_once __DIR__ . "./../includes/bdd.php";
 
 $sqlInsertRdv = "
     INSERT INTO rendez_vous (utilisateur_proposeur, utilisateur_invite, date_rdv, lieu)
@@ -38,5 +23,4 @@ if (!mysqli_query($bdd, $sqlInsertRdv)) {
 
 header('Location: ../matchs.php?success=rdv');
 exit;
-
 ?>
