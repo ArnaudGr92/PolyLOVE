@@ -1,4 +1,4 @@
-# PolyCœur (PolyL♥VE)
+# PolyL♥VE
 
 ## Sommaire
 - [Auteurs](#auteurs)
