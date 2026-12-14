@@ -12,7 +12,7 @@ if (!isset($_SESSION['numero_etudiant']) || !isset($_SESSION['nom']) ||!isset($_
 
 // 2. Connecté en tant qu'admin -> redirection vers l'espace admin
 if (($_SESSION['role'] ?? '') === 'polyadmin'){
-    header('Location: admin/admin.php');
+    header('Location: admin/dashboard.php');
     exit;
 }
 
