@@ -44,7 +44,7 @@ if (mysqli_num_rows($result) > 0) {
     if (!empty($user['photo_profil'])) {
         $_SESSION['path_img'] = '/uploads/profils/' . $user['photo_profil'];
     } else {
-        $_SESSION['path_img'] = '/images/anonymous_user.png';
+        $_SESSION['path_img'] = './images/anonymous_user.png';
     }
     header('Location: ../accueil.php');
     exit;

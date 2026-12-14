@@ -1,75 +1,19 @@
 <?php
-session_start();
 
-if (!isset($_SESSION['numero_etudiant'])) {
-    header('Location: connexion.php');
-    exit;
-}
-
-function calculerAge(?string $dateNaissance): ?int
-{
-    if (empty($dateNaissance) || $dateNaissance === '0000-00-00') {
-        return null;
-    }
-    try {
-        $dob = new DateTime($dateNaissance);
-        $now = new DateTime();
-        if ($dob > $now) {
-            return null;
-        }
-        return $dob->diff($now)->y;
-    } catch (Exception $e) {
-        return null;
-    }
-}
-
-// BDD connexion
-$host = 'db';
-$user = 'app_user';
-$pass = 'app_password';
-$base = 'polymatch';
-
-$bdd = mysqli_connect($host, $user, $pass, $base);
-if (!$bdd) {
-    die('Echec de connexion au serveur de base de données: ' . mysqli_connect_error() . ' ' . mysqli_connect_errno());
-}
-
-mysqli_set_charset($bdd, 'utf8mb4');
+require_once __DIR__ . '/includes/verifUtilisateur.php';
+require_once __DIR__ . "/includes/fonction.php";
+require_once __DIR__ . "/includes/bdd.php";
 
 $numSql = mysqli_real_escape_string($bdd, (string) $_SESSION['numero_etudiant']);
 
-// 1. Synchronisation du rôle et du statut du profil depuis la base de données
-$resMoi = mysqli_query($bdd, "
-    SELECT prenom, nom, role, est_complet, photo_profil
-    FROM utilisateurs
-    WHERE numero_etudiant = '$numSql'
-    LIMIT 1
-");
-$rowMoi = $resMoi ? mysqli_fetch_assoc($resMoi) : null;
-
-if (!$rowMoi) {
-    session_destroy();
-    header('Location: connexion.php');
-    exit;
-}
-
-$_SESSION['role']        = $rowMoi['role'];
-$_SESSION['est_complet'] = (bool) $rowMoi['est_complet'];
-
-$prenomUser = $_SESSION['prenom'] ?? $rowMoi['prenom'];
-$nomUser    = $_SESSION['nom'] ?? $rowMoi['nom'];
-$roleUser   = $rowMoi['role'];
-$isComplet  = (bool) $rowMoi['est_complet'];
+//Récuperer les infos depuis la session
+$prenomUser = $_SESSION['prenom'] ?? '';
+$nomUser    = $_SESSION['nom'] ?? '';
+$roleUser   = $_SESSION['role'];
+$isComplet  = (bool) $_SESSION['est_complet'];
 $isPremium  = ($roleUser === 'polypremium');
 
-if ($roleUser === 'polyadmin') {
-    header('Location: dashboard.php');
-    exit;
-}
-
-$img_path = !empty($_SESSION['path_img'])
-    ? $_SESSION['path_img']
-    : (!empty($rowMoi['photo_profil']) ? '/uploads/profils/' . $rowMoi['photo_profil'] : '/images/anonymous_user.png');
+$img_path = $_SESSION['path_img'] ?? "./images/anonymous_user.png";
 
 // Statistiques par défaut pour "Mon activité"
 $statsActivite = [
@@ -79,7 +23,6 @@ $statsActivite = [
 ];
 
 // Requête pour récupérer un profil aléatoire à découvrir
-// (Les profils déjà vus sont exclus via LEFT JOIN interactions i ... WHERE i.id IS NULL)
 $sqlDecouvrir = "
         SELECT 
             u.numero_etudiant,
@@ -111,7 +54,6 @@ $sqlDecouvrir = "
 ";
 
 $profil_a_afficher = true;
-$nbPolycoeursAujourdhui = 5;
 
 if ($isComplet) {
     $resCandidats = mysqli_query($bdd, $sqlDecouvrir);
@@ -130,11 +72,12 @@ if ($isComplet) {
         // Calcul de l'âge
         $age = '';
         $ageCalcule = calculerAge($candidat['date_naissance'] ?? null);
+
         if ($ageCalcule !== null) {
             $age = $ageCalcule . ' ans';
         }
 
-        // Photo principale
+        // Photo de profil
         $photoCandidat = !empty($candidat['photo_profil'])
             ? '/uploads/profils/' . $candidat['photo_profil']
             : '/images/anonymous_user.png';
@@ -146,45 +89,36 @@ if ($isComplet) {
             JOIN interets i ON i.id = ui.interet_id 
             WHERE ui.utilisateur_numero = '$cibleNum'
         ");
+
         $interetsCandidat = $resInt ? mysqli_fetch_all($resInt, MYSQLI_ASSOC) : [];
     }
 
-    // Nombre de PolyCœurs envoyés aujourd'hui
-    $requete_coeur = "
-        SELECT COUNT(*) AS nb_polycoeurs 
-        FROM interactions 
-        WHERE utilisateur_source = '$numSql' 
-          AND est_polyCoeur = 1 
-          AND DATE(created_at) = CURDATE()
+    //Partie sur les statistique du joueur de notre utilisateur : coeurs envoyés, profils consultés....
+    $requeteStats = "
+    SELECT
+        COUNT(*) AS consultes,
+        COALESCE(SUM(est_polyCoeur = 1), 0) AS envoyes,
+        COALESCE(SUM(est_polyCoeur = 0), 0) AS passes,
+        COALESCE(SUM(est_polyCoeur = 1 AND DATE(created_at) = CURDATE()), 0) AS envoyes_aujourdhui
+    FROM interactions
+    WHERE utilisateur_source = '$numSql'
     ";
 
-    $resCoeur = mysqli_query($bdd, $requete_coeur);
-    $rowCoeur = $resCoeur ? mysqli_fetch_assoc($resCoeur) : null;
+    $resStats = mysqli_query($bdd, $requeteStats);
+    $rowStats = $resStats ? mysqli_fetch_assoc($resStats) : [];
 
-    $nbPolycoeursAujourdhui = max(0, 5 - (int) ($rowCoeur['nb_polycoeurs'] ?? 0));
+    $statsActivite = [
+        'consultes' => (int) ($rowStats['consultes'] ?? 0),
+        'envoyes'   => (int) ($rowStats['envoyes'] ?? 0),
+        'passes'    => (int) ($rowStats['passes'] ?? 0),
+    ];
 
-    // Statistiques d'activité : profils consultés, polycœurs envoyés (1), profils passés (0)
-    $requete_activite = "
-        SELECT
-            COUNT(*) AS consultes,
-            COALESCE(SUM(est_polyCoeur = 1), 0) AS envoyes,
-            COALESCE(SUM(est_polyCoeur = 0), 0) AS passes
-        FROM interactions
-        WHERE utilisateur_source = '$numSql'
-    ";
-
-    $resActivite = mysqli_query($bdd, $requete_activite);
-    if ($resActivite && $rowActivite = mysqli_fetch_assoc($resActivite)) {
-        $statsActivite = [
-            'consultes' => (int) ($rowActivite['consultes'] ?? 0),
-            'envoyes'   => (int) ($rowActivite['envoyes'] ?? 0),
-            'passes'    => (int) ($rowActivite['passes'] ?? 0),
-        ];
-    }
+    $nbPolycoeursRestants = max(0, 5 - (int) ($rowStats['envoyes_aujourdhui'] ?? 0));
 }
 
 // Un utilisateur premium peut toujours découvrir tant qu'il reste des profils
-$peutDecouvrir = $isPremium || ($nbPolycoeursAujourdhui > 0);
+$peutDecouvrir = $isPremium || ($nbPolycoeursRestants > 0);
+mysqli_close($bdd);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -230,62 +164,7 @@ $peutDecouvrir = $isPremium || ($nbPolycoeursAujourdhui > 0);
     <div class="d-flex flex-column flex-md-row min-vh-100">
 
         <!-- BARRE LATÉRALE -->
-        <aside class="sidebar d-flex flex-column p-3 p-md-4 sticky-md-top vh-md-100">
-            <div class="mb-4 px-2">
-                <a href="index.html" class="d-inline-block">
-                    <img src="images/logo.png" alt="Logo PolyLOVE" width="160">
-                </a>
-                <small class="d-block text-muted-custom mt-1">La rencontre entre Polytech</small>
-            </div>
-
-            <p class="text-uppercase fw-bold text-muted-custom small px-2 mb-2 d-none d-md-block" style="letter-spacing: 1px;">
-                Menu principal
-            </p>
-
-            <nav class="nav flex-row flex-md-column gap-1 mb-md-4 overflow-x-auto flex-nowrap">
-                <a href="accueil.php" class="nav-link active d-flex align-items-center gap-2 px-3 py-2">
-                    <span>🏠</span> <span>Accueil</span>
-                </a>
-                <a href="polycoeurs.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                    <span>❤️</span> <span>Mes PolyCœurs</span>
-                </a>
-                <a href="matchs.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                    <span>💞</span> <span>Mes PolyMatchs</span>
-                </a>
-                <a href="messages.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                    <span>💬</span> <span>Messages</span>
-                </a>
-            </nav>
-
-            <p class="text-uppercase fw-bold text-muted-custom small px-2 mb-2 d-none d-md-block" style="letter-spacing: 1px;">
-                Mon espace
-            </p>
-
-            <nav class="nav flex-row flex-md-column gap-1 overflow-x-auto flex-nowrap">
-                <a href="profil.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                    <span>👤</span> <span>Mon profil</span>
-                </a>
-                <a href="modifier-profil.html" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                    <span>⚙️</span> <span>Paramètres</span>
-                </a>
-            </nav>
-
-            <div class="mt-auto pt-3 border-top d-none d-md-block">
-                <div class="d-flex align-items-center gap-3">
-                    <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8') ?>"
-                        alt="Photo de profil" class="avatar avatar-sm">
-                    <div>
-                        <strong class="d-block small"><?= htmlspecialchars(trim($prenomUser . ' ' . $nomUser) ?: 'Mon compte', ENT_QUOTES, 'UTF-8') ?></strong>
-                        <span class="text-muted-custom" style="font-size: 11px;">
-                            <?= $isPremium ? '💎 PolyPremium' : htmlspecialchars($roleUser, ENT_QUOTES, 'UTF-8') ?>
-                        </span>
-                    </div>
-                </div>
-                <a href="action/deconnexion.php" class="btn btn-pink-soft w-100 mt-3 py-2">
-                    ↪ Déconnexion
-                </a>
-            </div>
-        </aside>
+        <?php require_once 'includes/sidebar.php'; ?>
 
         <!-- CONTENU PRINCIPAL -->
         <main class="flex-grow-1 p-3 p-sm-4 p-lg-5 ">
@@ -394,7 +273,7 @@ $peutDecouvrir = $isPremium || ($nbPolycoeursAujourdhui > 0);
                                     <span class="fs-2 text-pink">♥</span>
                                     <div>
                                         <div class="fs-3 fw-bolder text-pink lh-1" id="heartCount">
-                                            <?= $isPremium ? '∞' : $nbPolycoeursAujourdhui ?>
+                                            <?= $isPremium ? '∞' : $nbPolycoeursRestants ?>
                                         </div>
                                         <small class="text-muted-custom">
                                             <?= $isPremium ? 'PolyCœurs illimités' : 'PolyCœurs disponibles aujourd\'hui' ?>

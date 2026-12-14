@@ -1,37 +1,24 @@
 <?php
-    session_start();
+    require_once __DIR__ . '/includes/verifUtilisateur.php';
+    require_once __DIR__ . "/includes/bdd.php";
 
-    if (!isset($_SESSION['numero_etudiant']) || !isset($_SESSION['role']) || !isset($_SESSION['prenom']) || !isset($_SESSION['nom'])) {
-        header('Location: connexion.php');
-        exit;
-    }
+    $numero_etudiant = mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']);
 
-    $roleUser = $_SESSION['role'];
-
-    $host = 'db';
-    $user = "app_user";
-    $pass = "app_password";
-    $base = "polymatch";
-
-    $bdd = mysqli_connect($host, $user, $pass, $base);
-    if (!$bdd) {
-        die('Echec de connexion au serveur de base de données:' . mysqli_connect_error() . ' ' . mysqli_connect_errno());
-    }
-
-    mysqli_set_charset($bdd, "utf8mb4");
-
+    //Selectionne l'utilisateur et son école
     $query = "SELECT utilisateurs.*, ecoles.nom AS ecole_nom 
             FROM utilisateurs 
             JOIN ecoles ON utilisateurs.ecole_id = ecoles.id 
-            WHERE numero_etudiant = '" . mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']) . "'";
+            WHERE numero_etudiant = '" . $numero_etudiant . "'";
 
     $result = mysqli_query($bdd, $query);
+    
     if ($result === false) {
         die("Erreur SQL : " . htmlspecialchars(mysqli_error($bdd), ENT_QUOTES, "UTF-8"));
     }
 
     if (mysqli_num_rows($result) > 0) {
         $user = mysqli_fetch_assoc($result);
+        
         $dateNaissanceUser = $user['date_naissance'] ?? 'Non renseignée';
         $villeUser = $user['ville'] ?? 'Non renseignée';
         $ecoleUser = $user['ecole_nom'] ?? 'Non renseignée';
@@ -43,22 +30,30 @@
         $bioUser = $user['bio'] ?? 'Non renseignée';
         $prenomUser = $user['prenom'];
         $nomUser = $user['nom'];
-        $img_path =  $user['photo_profil'];
+        
+        $img_path = !empty($user['photo_profil'])
+            ? '/uploads/profils/' . $user['photo_profil']
+            : '/images/anonymous_user.png';
+        
         $estComplet = $user['est_complet'] ?? false;
+    
     } else {
         die("Utilisateur non trouvé.");
     }
     
+    //actualise la session
     $_SESSION['prenom'] = $prenomUser;
     $_SESSION['nom'] = $nomUser;
     $_SESSION['path_img'] = $img_path;
     $_SESSION['est_complet'] = $estComplet;
+
 
     if (!empty($user['photo_profil'])) {
         $_SESSION['path_img'] = '/uploads/profils/' . $user['photo_profil'];
     } else {
         $_SESSION['path_img'] = '/images/anonymous_user.png';
     }
+
     $img_path = $_SESSION['path_img'];
 ?>
 
@@ -81,61 +76,7 @@
     <div class="d-flex flex-column flex-md-row min-vh-100">
 
         <!-- BARRE LATÉRALE -->
-        <aside class="sidebar d-flex flex-column p-3 p-md-4 sticky-md-top vh-md-100">
-            <div class="mb-4 px-2">
-                <a href="index.html" class="d-inline-block">
-                    <img src="images/logo.png" alt="Logo PolyLOVE" width="160">
-                </a>
-                <small class="d-block text-muted-custom mt-1">La rencontre entre Polytech</small>
-            </div>
-
-            <p class="text-uppercase fw-bold text-muted-custom small px-2 mb-2 d-none d-md-block" style="letter-spacing: 1px;">
-                Menu principal
-            </p>
-
-            <nav class="nav flex-row flex-md-column gap-1 mb-md-4 overflow-x-auto flex-nowrap">
-                <a href="accueil.php" class="nav-link  d-flex align-items-center gap-2 px-3 py-2">
-                    <span>🏠</span> <span>Accueil</span>
-                </a>
-                <a href="polycoeurs.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                    <span>❤️</span> <span>Mes PolyCœurs</span>
-                </a>
-                <a href="matchs.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                    <span>💞</span> <span>Mes PolyMatchs</span>
-                </a>
-                <a href="messages.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                    <span>💬</span> <span>Messages</span>
-                </a>
-            </nav>
-
-            <p class="text-uppercase fw-bold text-muted-custom small px-2 mb-2 d-none d-md-block" style="letter-spacing: 1px;">
-                Mon espace
-            </p>
-
-            <nav class="nav flex-row flex-md-column gap-1 overflow-x-auto flex-nowrap">
-                <a href="profil.php" class="nav-link active d-flex align-items-center gap-2 px-3 py-2">
-                    <span>👤</span> <span>Mon profil</span>
-                </a>
-                <a href="modifier-profil.html" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
-                    <span>⚙️</span> <span>Paramètres</span>
-                </a>
-            </nav>
-
-            <div class="mt-auto pt-3 border-top d-none d-md-block">
-                <div class="d-flex align-items-center gap-3">
-                    <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8') ?>"
-                        alt="Photo de profil" class="avatar avatar-sm">
-                    <div>
-                        <strong class="d-block small"><?= trim($prenomUser . ' ' . $nomUser) ?: 'Mon compte' ?></strong>
-                        <span class="text-muted-custom" style="font-size: 11px;"><?= $roleUser ?></span>
-                    </div>
-                </div>
-                <a href="action/deconnexion.php" class="btn btn-pink-soft w-100 mt-3 py-2">
-                    ↪ Déconnexion
-                </a>
-            </div>
-        </aside>
-
+        <?php require_once 'includes/sidebar.php'; ?>
 
         <!-- CONTENU PRINCIPAL -->
         <main class="flex-grow-1 p-3 p-sm-4 p-lg-5">
@@ -328,9 +269,5 @@
             maPopup.show();
         </script>
     <?php endif; ?>
-
-
-
 </body>
-
 </html>
