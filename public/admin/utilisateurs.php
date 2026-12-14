@@ -2,7 +2,7 @@
 session_start();
 
 if (!isset($_SESSION['numero_etudiant']) || !isset($_SESSION['role']) || $_SESSION['role'] !== 'polyadmin') {
-    header('Location: connexion.php');
+    header('Location: ../connexion.php');
     exit;
 }
 
@@ -17,7 +17,7 @@ if (!$bdd) {
 }
 mysqli_set_charset($bdd, "utf8mb4");
 
-function resolvePhotoUrl(?string $photoPath, string $fallback = 'images/anonymous_user.png'): string
+function resolvePhotoUrl(?string $photoPath, string $fallback = '../images/anonymous_user.png'): string
 {
     $photoPath = trim((string) $photoPath);
     if ($photoPath === '') {
@@ -93,7 +93,7 @@ $photoAdminUrl = htmlspecialchars(resolvePhotoUrl($_SESSION['photo_profil'] ?? n
     <title>Admin - Utilisateurs - PolyL♥VE</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body class="overflow-x-hidden">
 
@@ -103,7 +103,7 @@ $photoAdminUrl = htmlspecialchars(resolvePhotoUrl($_SESSION['photo_profil'] ?? n
     <aside class="sidebar d-flex flex-column p-3 p-md-4 sticky-md-top vh-md-100">
         <div class="mb-4 px-2">
             <a href="index.html" class="d-inline-block">
-                <img src="images/logo.png" alt="Logo PolyLOVE" width="160">
+                <img src="../images/logo.png" alt="Logo PolyLOVE" width="160">
             </a>
             <small class="d-block text-muted-custom mt-1">Administration Polytech</small>
         </div>
@@ -140,7 +140,7 @@ $photoAdminUrl = htmlspecialchars(resolvePhotoUrl($_SESSION['photo_profil'] ?? n
                     <span class="text-muted-custom" style="font-size: 11px;">Modération</span>
                 </div>
             </div>
-            <a href="connexion.php" class="btn btn-pink-soft w-100 mt-3 py-2">
+            <a href="../connexion.php" class="btn btn-pink-soft w-100 mt-3 py-2">
                 ↪ Déconnexion
             </a>
         </div>
