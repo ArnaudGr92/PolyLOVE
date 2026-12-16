@@ -140,6 +140,12 @@ mysqli_close($bdd);
             object-fit: cover;
         }
 
+        @media (max-width: 575.98px) {
+            .feed-photo {
+                height: 290px;
+            }
+        }
+
         .action-btn {
             width: 58px;
             height: 58px;
@@ -171,7 +177,7 @@ mysqli_close($bdd);
             <div class="container-xl">
 
                 <!-- BARRE SUPÉRIEURE -->
-                <header class="d-flex justify-content-between align-items-center mb-4 pb-2">
+                <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-2">
                     <div>
                         <h1 class="h2 fw-bolder mb-1">
                             Quel sera ton prochain <span class="text-pink">PolyMatch ?</span>
@@ -181,7 +187,7 @@ mysqli_close($bdd);
                         </p>
                     </div>
 
-                    <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center gap-2 gap-sm-3 flex-shrink-0">
                         <?php if ($isPremium): ?>
                             <span class="badge rounded-pill px-3 py-2 fw-semibold" style="background-color: #fff0f6; color: #e63973; border: 1px solid #f3c6d8;">
                                 💎 PolyPremium
@@ -192,7 +198,7 @@ mysqli_close($bdd);
                         </span>
                         <a href="profil.php">
                             <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8') ?>"
-                                alt="Mon profil" class="avatar avatar-md">
+                                alt="Photo de profil de <?= htmlspecialchars(trim($prenomUser . ' ' . $nomUser) ?: 'mon compte', ENT_QUOTES, 'UTF-8') ?> — Mon profil" class="avatar avatar-md">
                         </a>
                     </div>
                 </header>
@@ -206,7 +212,7 @@ mysqli_close($bdd);
                         <div class="col-lg-8">
                             <div class="card overflow-hidden mx-auto" style="max-width: 520px;" id="profileCard">
                                 <div class="position-relative">
-                                    <img src="<?= htmlspecialchars($photoCandidat ?? '/images/anonymous_user.png', ENT_QUOTES, 'UTF-8') ?>" alt="Photo du profil" class="w-100 feed-photo d-block" id="profilePhoto">
+                                    <img src="<?= htmlspecialchars($photoCandidat ?? '/images/anonymous_user.png', ENT_QUOTES, 'UTF-8') ?>" alt="Photo de profil de <?= htmlspecialchars(trim(($candidat['prenom'] ?? '') . ' ' . ($candidat['nom'] ?? '')) ?: 'cet étudiant', ENT_QUOTES, 'UTF-8') ?>" class="w-100 feed-photo d-block" id="profilePhoto">
                                     <span class="badge rounded-pill bg-white text-pink position-absolute top-0 start-0 m-3 px-3 py-2 shadow-sm">
                                         ✨ Profil à découvrir
                                     </span>
@@ -368,7 +374,7 @@ mysqli_close($bdd);
                         </div>
                     </div>
                     <!-- PREMIUM -->
-                    <div class="card premium-banner p-4 mt-5 border-0 w-50">
+                    <div class="card premium-banner p-4 mt-4 border-0 w-100" style="max-width: 480px;">
                         <h3 class="h6 fw-bold mb-2">💎 Passe à PolyPremium !</h3>
                         <p class="small mb-2 opacity-90">
                             Envie d'aller plus loin ? Découvre tous les avantages de PolyPremium :

@@ -80,21 +80,22 @@
 
         <!-- CONTENU PRINCIPAL -->
         <main class="flex-grow-1 p-3 p-sm-4 p-lg-5">
-            <header class="d-flex justify-content-between align-items-center mb-4 pb-2">
+            <div class="container-xl">
+            <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-2">
                 <div>
                     <h1 class="h2 fw-bolder mb-1">Mon profil <span class="text-pink">👤</span></h1>
                     <p class="text-muted-custom small mb-0">Voici comment les autres PolyLoveurs peuvent te découvrir.</p>
                 </div>
                 <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8') ?>"
-                    alt="Mon profil" class="avatar avatar-md">
+                    alt="Photo de profil de <?= htmlspecialchars(trim(($prenomUser ?? '') . ' ' . ($nomUser ?? '')) ?: 'mon compte', ENT_QUOTES, 'UTF-8') ?>" class="avatar avatar-md flex-shrink-0">
             </header>
 
-            <div class="card profile-card border-0 rounded-4 p-4 p-md-5 mx-auto">
+            <div class="card profile-card border-0 rounded-4 p-3 p-sm-4 p-md-5 mx-auto">
 
                 <!-- 1. EN-TÊTE : Photo ronde + Nom Prénom | Bouton à droite -->
                 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 pb-4 border-bottom border-pink-subtle">
                     <div class="d-flex align-items-center gap-3">
-                        <img src="/images/logo.png" alt="Photo de profil" height="88" class="profile-avatar rounded-circle">
+                        <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8') ?>" alt="Photo de profil de <?= htmlspecialchars(trim(($prenomUser ?? '') . ' ' . ($nomUser ?? '')) ?: 'mon compte', ENT_QUOTES, 'UTF-8') ?>" width="88" height="88" class="profile-avatar rounded-circle object-fit-cover flex-shrink-0">
                         <div>
                             <h2 class="h4 fw-bold text-prune mb-1"><?= htmlspecialchars($prenomUser . ' ' . $nomUser, ENT_QUOTES, 'UTF-8') ?: 'Nom Prénom' ?></h2>
                             <span class="badge bg-rose-clair text-rose-vif rounded-pill px-3 py-1 fw-semibold">
@@ -103,7 +104,7 @@
                         </div>
                     </div>
 
-                    <a href="modifier-profil.php" class="btn btn-polylove rounded-pill px-4 py-2 fw-semibold">
+                    <a href="modifier-profil.php" class="btn btn-polylove rounded-pill px-4 py-2 fw-semibold align-self-stretch align-self-sm-center text-center">
                         ✏️ Modifier le profil
                     </a>
                 </div>
@@ -151,33 +152,33 @@
                         <div class="info-box rounded-4 p-3 p-md-4 h-100">
                             <h3 class="section-label mb-3">Informations</h3>
                             <ul class="list-unstyled mb-0 d-flex flex-column gap-2 small">
-                                <li class="d-flex justify-content-between align-items-center py-1 border-bottom border-pink-subtle">
+                                <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-1 border-bottom border-pink-subtle">
                                     <span class="text-prune opacity-75">🎂 Date de naissance</span>
-                                    <strong class="text-prune"><?= htmlspecialchars($dateNaissanceUser, ENT_QUOTES, 'UTF-8') ?: 'Non renseignée' ?></strong>
+                                    <strong class="text-prune text-sm-end text-break"><?= htmlspecialchars($dateNaissanceUser, ENT_QUOTES, 'UTF-8') ?: 'Non renseignée' ?></strong>
                                 </li>
-                                <li class="d-flex justify-content-between align-items-center py-1 border-bottom border-pink-subtle">
+                                <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-1 border-bottom border-pink-subtle">
                                     <span class="text-prune opacity-75">📍 Ville</span>
-                                    <strong class="text-prune"><?= htmlspecialchars($villeUser, ENT_QUOTES, 'UTF-8') ?: 'Non renseignée' ?></strong>
+                                    <strong class="text-prune text-sm-end text-break"><?= htmlspecialchars($villeUser, ENT_QUOTES, 'UTF-8') ?: 'Non renseignée' ?></strong>
                                 </li>
-                                <li class="d-flex justify-content-between align-items-center py-1 border-bottom border-pink-subtle">
+                                <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-1 border-bottom border-pink-subtle">
                                     <span class="text-prune opacity-75">🎓 École</span>
-                                    <strong class="text-prune"><?= htmlspecialchars($ecoleUser, ENT_QUOTES, 'UTF-8') ?: 'Non renseignée' ?></strong>
+                                    <strong class="text-prune text-sm-end text-break"><?= htmlspecialchars($ecoleUser, ENT_QUOTES, 'UTF-8') ?: 'Non renseignée' ?></strong>
                                 </li>
-                                <li class="d-flex justify-content-between align-items-center py-1 border-bottom border-pink-subtle">
+                                <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-1 border-bottom border-pink-subtle">
                                     <span class="text-prune opacity-75">📚 Spécialité</span>
-                                    <strong class="text-prune"><?= htmlspecialchars($filiereUser, ENT_QUOTES, 'UTF-8') ?: 'Non renseignée' ?></strong>
+                                    <strong class="text-prune text-sm-end text-break"><?= htmlspecialchars($filiereUser, ENT_QUOTES, 'UTF-8') ?: 'Non renseignée' ?></strong>
                                 </li>
-                                <li class="d-flex justify-content-between align-items-center py-1 border-bottom border-pink-subtle">
+                                <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 py-1 border-bottom border-pink-subtle">
                                     <span class="text-prune opacity-75">📚 Promo</span>
-                                    <strong class="text-prune"><?= htmlspecialchars($promoUser, ENT_QUOTES, 'UTF-8') ?: 'Non renseignée' ?></strong>
+                                    <strong class="text-prune text-sm-end text-break"><?= htmlspecialchars($promoUser, ENT_QUOTES, 'UTF-8') ?: 'Non renseignée' ?></strong>
                                 </li>
-                                <li class="d-flex justify-content-between align-items-center pt-1">
+                                <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-1">
                                     <span class="text-prune opacity-75">💓 Genre</span>
-                                    <strong class="text-rose-vif"><?= htmlspecialchars($genreUser, ENT_QUOTES, 'UTF-8') ?: 'Non renseignée' ?></strong>
+                                    <strong class="text-rose-vif text-sm-end text-break"><?= htmlspecialchars($genreUser, ENT_QUOTES, 'UTF-8') ?: 'Non renseignée' ?></strong>
                                 </li>
-                                <li class="d-flex justify-content-between align-items-center pt-1">
+                                <li class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-1">
                                     <span class="text-prune opacity-75">💞 Genre recherché</span>
-                                    <strong class="text-rose-vif"><?= htmlspecialchars($genreRechercheUser, ENT_QUOTES, 'UTF-8') ?: 'Non renseignée' ?></strong>
+                                    <strong class="text-rose-vif text-sm-end text-break"><?= htmlspecialchars($genreRechercheUser, ENT_QUOTES, 'UTF-8') ?: 'Non renseignée' ?></strong>
                                 </li>
                             </ul>
                         </div>
@@ -186,10 +187,11 @@
                 </div>
 
                 <!-- 3. PIED DE CARD : Dernière modification -->
-                <div class="mt-4 pt-3 border-top border-pink-subtle text-end">
+                <div class="mt-4 pt-3 border-top border-pink-subtle text-start text-sm-end">
                     <small class="text-prune opacity-50">Dernière modification : <?= htmlspecialchars($derniereModificationUser, ENT_QUOTES, 'UTF-8') ?: 'Non renseignée' ?></small>
                 </div>
 
+            </div>
             </div>
 
         </main>
@@ -249,6 +251,8 @@
                             <?php
                             if ($_GET['erreur'] === 'champs') {
                                 echo "Des champs obligatoires sont manquants. Merci de remplir tous les champs.";
+                            } elseif ($_GET['erreur'] === 'photo') {
+                                echo "La photo doit être au format JPG, PNG ou WebP et ne pas dépasser 2 Mo.";
                             } else {
                                 echo "Une erreur est survenue lors de la modification de ton profil.";
                             }

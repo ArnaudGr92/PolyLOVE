@@ -9,7 +9,7 @@ if ($num_etudiant === "" || $password === "") {
     exit;
 }
 
-require_once __DIR__ . "./../includes/bdd.php";
+require_once __DIR__ . '/../includes/bdd.php';
 
 // Échappement des chaînes
 $numEtudiantSql = mysqli_real_escape_string($bdd, $num_etudiant);
@@ -34,9 +34,13 @@ if (mysqli_num_rows($result) > 0) {
     if (!empty($user['photo_profil'])) {
         $_SESSION['path_img'] = '/uploads/profils/' . $user['photo_profil'];
     } else {
-        $_SESSION['path_img'] = './images/anonymous_user.png';
+        $_SESSION['path_img'] = '/images/anonymous_user.png';
     }
-    header('Location: ../accueil.php');
+    if (($user['role'] ?? '') === 'polyadmin') {
+        header('Location: ../admin/dashboard.php');
+    } else {
+        header('Location: ../accueil.php');
+    }
     exit;
 } else {
     header('Location: ../connexion.php?erreur=identifiants');

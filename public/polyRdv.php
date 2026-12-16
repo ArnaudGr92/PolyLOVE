@@ -1,22 +1,11 @@
 <?php
-session_start();
-
-if (!isset($_SESSION['numero_etudiant'])) {
-    header('Location: connexion.php');
-    exit;
-}
+require_once __DIR__ . '/includes/verifUtilisateur.php';
+require_once __DIR__ . '/includes/bdd.php';
 
 $role       = $_SESSION['role'] ?? 'polyloveur';
 $prenomUser = htmlspecialchars($_SESSION['prenom'] ?? '', ENT_QUOTES, 'UTF-8');
 $nomUser    = htmlspecialchars($_SESSION['nom'] ?? '', ENT_QUOTES, 'UTF-8');
-$img_path   = htmlspecialchars(!empty($_SESSION['path_img']) ? $_SESSION['path_img'] : 'images/anonymous_user.png', ENT_QUOTES, 'UTF-8');
-
-// Connexion BDD
-$bdd = mysqli_connect('db', 'app_user', 'app_password', 'polymatch');
-if (!$bdd) {
-    die('Échec de connexion au serveur de base de données : ' . mysqli_connect_error());
-}
-mysqli_set_charset($bdd, 'utf8mb4');
+$img_path   = htmlspecialchars(!empty($_SESSION['path_img']) ? $_SESSION['path_img'] : '/images/anonymous_user.png', ENT_QUOTES, 'UTF-8');
 
 $numSql = mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']);
 
@@ -131,7 +120,7 @@ $totalAvenir  = count($categoriesRdv['recus']) + count($categoriesRdv['acceptes'
         <main class="flex-grow-1 p-3 p-sm-4 p-lg-5">
             <div class="container-xl">
 
-                <div class="card p-4 p-md-5">
+                <div class="card p-3 p-sm-4 p-md-5">
                     <!-- En-tête -->
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
                         <div>
@@ -170,7 +159,7 @@ $totalAvenir  = count($categoriesRdv['recus']) + count($categoriesRdv['acceptes'
                             ?>
                             <div class="col-6 col-lg-3">
                                 <a href="polyRdv.php?cat=<?= $cle ?>"
-                                    class="text-decoration-none d-block h-100 p-3 rounded-4 border text-center transition <?= $estSelectionnee ? 'shadow-sm border-2' : 'bg-white' ?>"
+                                    class="text-decoration-none d-block h-100 p-2 p-sm-3 rounded-4 border text-center transition <?= $estSelectionnee ? 'shadow-sm border-2' : 'bg-white' ?>"
                                     style="<?= $estSelectionnee
                                                 ? 'background-color: var(--bg-tint); border-color: var(--pink-dark) !important; color: var(--pink-dark);'
                                                 : 'color: inherit;' ?>">
@@ -226,11 +215,11 @@ $totalAvenir  = count($categoriesRdv['recus']) + count($categoriesRdv['acceptes'
                                 ?>
 
                                 <div class="col-md-6 col-xl-4">
-                                    <article class="card text-center h-100 p-4 border" style="background-color: #FFFBFD;">
+                                    <article class="card text-center h-100 p-3 p-sm-4 border" style="background-color: #FFFBFD;">
                                         <img class="avatar mx-auto mb-3 border border-4 border-white shadow-sm object-fit-cover"
                                             style="width: 100px; height: 100px;"
                                             src="<?= $photoAutre ?>"
-                                            alt="<?= $prenomAutre ?>">
+                                            alt="Photo de profil de <?= trim($prenomAutre . ' ' . $nomAutre) ?: 'ce membre' ?>">
 
                                         <h3 class="h5 fw-bold mb-1"><?= $titreCard ?></h3>
                                         <p class="small text-muted-custom mb-3"><?= $sousTitre ?></p>
@@ -257,9 +246,9 @@ $totalAvenir  = count($categoriesRdv['recus']) + count($categoriesRdv['acceptes'
                                         <!-- Actions selon la catégorie active -->
                                         <div class="mt-auto pt-3 border-top">
                                             <?php if ($catActive === 'recus'): ?>
-                                                <form action="action/traitementRepondreRdv.php" method="post" class="d-flex gap-2">
+                                                <form action="action/traitementRepondreRdv.php" method="post" class="d-flex flex-column flex-sm-row gap-2">
                                                     <input type="hidden" name="rdv_id" value="<?= (int) $rdv['id'] ?>">
-                                                    <button type="submit" name="decision" value="accepte"id
+                                                    <button type="submit" name="decision" value="accepte"
                                                         class="btn btn-pink btn-sm flex-fill rounded-pill py-2 fw-semibold">
                                                         ✅ Accepter
                                                     </button>
@@ -276,9 +265,8 @@ $totalAvenir  = count($categoriesRdv['recus']) + count($categoriesRdv['acceptes'
 
                                             <?php elseif ($catActive === 'envoyes'): ?>
                                                 <div class="d-flex flex-column gap-2">
-                                                    <input type="hidden" name="rdv_id" value="<?= (int) $rdv['id'] ?>">
                                                     <span class="small text-muted-custom">⏳ En attente de sa réponse</span>
-                                            </div>
+                                                </div>
 
                                             <?php else: ?>
                                                 <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-2 w-100">

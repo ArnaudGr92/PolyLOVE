@@ -16,18 +16,27 @@ if (
     $date_naissance === "" ||
     $genre === "" ||
     $password === "" ||
-    $ecole_id < 1 || $ecole_id > 16
+    $ecole_id < 1
 ) {
     header('Location: ../inscription.php?erreur=champs');
     exit;
 }
 
 // 3. Connexion et requêtes SQL
-require_once __DIR__ . "./../includes/bdd.php";
+require_once __DIR__ . '/../includes/bdd.php';
 
 try {
-    $bdd = mysqli_connect($host, $user, $pass, $base);
-    mysqli_set_charset($bdd, "utf8mb4");
+    // Vérifier que l'école choisie existe bien en base
+    $resEcole = mysqli_query($bdd, "SELECT id FROM ecoles WHERE id = $ecole_id LIMIT 1");
+    if (!$resEcole || mysqli_num_rows($resEcole) === 0) {
+        if ($resEcole) {
+            mysqli_free_result($resEcole);
+        }
+        mysqli_close($bdd);
+        header('Location: ../inscription.php?erreur=champs');
+        exit;
+    }
+    mysqli_free_result($resEcole);
 
     // Échappement des chaînes
     $nomSql           = mysqli_real_escape_string($bdd, $nom);

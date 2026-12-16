@@ -64,13 +64,18 @@
 /* Sidebar */
 .sidebar {
     width: 260px;
+    flex-shrink: 0;
     background: #fff;
     border-right: 1px solid var(--border);
+}
+.sidebar + main {
+    min-width: 0;
 }
 .sidebar .nav-link {
     color: #826C7B;
     font-weight: 600;
     border-radius: 13px;
+    white-space: nowrap;
 }
 .sidebar .nav-link:hover,
 .sidebar .nav-link.active {
@@ -119,11 +124,30 @@
     box-shadow: 0 0 0 0.2rem rgba(229, 57, 125, 0.15);
 }
 
+@media (min-width: 768px) {
+    .sidebar {
+        flex: 0 0 260px;
+        width: 260px;
+        min-width: 260px;
+        max-width: 260px;
+    }
+}
+
 @media (max-width: 767.98px) {
     .sidebar {
+        flex: 0 0 auto;
         width: 100%;
+        min-width: 0;
+        max-width: 100%;
         position: static;
         border-right: none;
         border-bottom: 1px solid var(--border);
     }
+}
+
+@media (max-width: 575.98px) {
+    .message-bubble { max-width: 85%; }
+    .profile-photo { height: 260px; }
+    .person-photo { height: 170px; }
+    .profile-cover { height: 130px; }
 }

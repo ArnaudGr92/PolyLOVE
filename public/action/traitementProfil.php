@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/verifUtilisateur.php';
+require_once __DIR__ . '/../includes/verifUtilisateur.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ./../profil.php');
@@ -7,30 +7,59 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 // Récupérer les infos dans le post du form
-$prenom          = trim($_POST['prenom'] ?? "");
-$nom             = trim($_POST['nom'] ?? "");
-$bio             = trim($_POST['bio'] ?? "");
-$date_naissance  = trim($_POST['date_naissance'] ?? "");
-$ville           = trim($_POST['ville'] ?? "");
-$ecole_id        = trim($_POST['ecole_id'] ?? "");
-$filiere         = trim($_POST['filiere'] ?? "");
-$promo           = trim($_POST['promo'] ?? "");
-$genre           = trim($_POST['genre'] ?? "");
-$genre_recherche = trim($_POST['genre_recherche'] ?? "");
-$interetsChoisis = $_POST['interets'] ?? [];
+$prenomRaw        = trim($_POST['prenom'] ?? "");
+$nomRaw           = trim($_POST['nom'] ?? "");
+$prenom           = $prenomRaw;
+$nom              = $nomRaw;
+$bio              = trim($_POST['bio'] ?? "");
+$date_naissance   = trim($_POST['date_naissance'] ?? "");
+$ville            = trim($_POST['ville'] ?? "");
+$ecole_id         = trim($_POST['ecole_id'] ?? "");
+$filiere          = trim($_POST['filiere'] ?? "");
+$promo            = trim($_POST['promo'] ?? "");
+$genre            = strtolower(trim($_POST['genre'] ?? ""));
+$genre_recherche  = strtolower(trim($_POST['genre_recherche'] ?? ""));
+$interetsChoisis  = $_POST['interets'] ?? [];
 
-if ($prenom === "" || $nom === "" || $date_naissance === "" || $ecole_id === "" || $genre === "") {
+if ($prenom === "" || $nom === "" || $date_naissance === "" || $ecole_id === "" || !in_array($genre, ['homme', 'femme'], true)) {
     header('Location: ./../profil.php?erreur=champs');
     exit;
 }
 
+if (!in_array($genre_recherche, ['homme', 'femme', 'tous'], true)) {
+    $genre_recherche = 'tous';
+}
+
 $isComplet = true;
 
-if($prenom === "" || $nom === "" || $date_naissance === "" || $ecole_id === "" || $genre === "" || $ville === "" || $filiere === "" || $promo === "" || $genre_recherche === "" || empty($interetsChoisis) || $bio === "") {
+if ($prenom === "" || $nom === "" || $date_naissance === "" || $ecole_id === "" || $genre === "" || $ville === "" || $filiere === "" || $promo === "" || $genre_recherche === "" || empty($interetsChoisis) || $bio === "") {
     $isComplet = false;
 }
 
-require_once __DIR__ . "./../includes/bdd.php";
+require_once __DIR__ . '/../includes/bdd.php';
+
+$nouveauNom = null;
+$photoUploadDemandee = isset($_FILES['photo']) && $_FILES['photo']['error'] !== UPLOAD_ERR_NO_FILE;
+if ($photoUploadDemandee) {
+    $formatsAutorises = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/webp' => 'webp',
+    ];
+    if ($_FILES['photo']['error'] !== UPLOAD_ERR_OK || $_FILES['photo']['size'] > 2 * 1024 * 1024) {
+        mysqli_close($bdd);
+        header('Location: ./../profil.php?erreur=photo');
+        exit;
+    }
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mimeType = $finfo->file($_FILES['photo']['tmp_name']);
+    if (!isset($formatsAutorises[$mimeType])) {
+        mysqli_close($bdd);
+        header('Location: ./../profil.php?erreur=photo');
+        exit;
+    }
+    $extension = $formatsAutorises[$mimeType];
+}
 
 try {
     // Escape
@@ -73,46 +102,33 @@ try {
         }
     }
 
-    if (isset($_FILES['photo']) && $_FILES['photo']['error'] === UPLOAD_ERR_OK) {
+    if ($photoUploadDemandee) {
+        $dossier = __DIR__ . '/../uploads/profils/';
+        if (!is_dir($dossier)) {
+            mkdir($dossier, 0775, true);
+        }
 
-        // 1. Vérifier la taille (2 Mo max) et le vrai type MIME du fichier
-        $finfo = new finfo(FILEINFO_MIME_TYPE);
-        $mimeType = $finfo->file($_FILES['photo']['tmp_name']);
-        $formatsAutorises = [
-            'image/jpeg' => 'jpg',
-            'image/png'  => 'png',
-            'image/webp' => 'webp',
-        ];
+        $numSql = mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']);
 
-        if ($_FILES['photo']['size'] <= 2 * 1024 * 1024 && isset($formatsAutorises[$mimeType])) {
+        // Récupérer l'ancienne photo pour la supprimer après remplacement
+        $resAncienne = mysqli_query($bdd, "SELECT photo_profil FROM utilisateurs WHERE numero_etudiant = '$numSql'");
+        $anciennePhoto = mysqli_fetch_assoc($resAncienne)['photo_profil'] ?? null;
 
-            $dossier = __DIR__ . '/../uploads/profils/';
-            if (!is_dir($dossier)) {
-                mkdir($dossier, 0775, true);
-            }
+        $nouveauNom = $_SESSION['numero_etudiant'] . '_' . uniqid() . '.' . $extension;
+        $destination = $dossier . $nouveauNom;
 
-            $numSql = mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']);
+        if (!move_uploaded_file($_FILES['photo']['tmp_name'], $destination)) {
+            throw new RuntimeException("Impossible d'enregistrer la photo.");
+        }
 
-            // 2. Récupérer l'ancienne photo pour la supprimer après remplacement
-            $resAncienne = mysqli_query($bdd, "SELECT photo_profil FROM utilisateurs WHERE numero_etudiant = '$numSql'");
-            $anciennePhoto = mysqli_fetch_assoc($resAncienne)['photo_profil'] ?? null;
+        $nomSql = mysqli_real_escape_string($bdd, $nouveauNom);
+        $query_photo = "UPDATE utilisateurs SET photo_profil = '$nomSql' WHERE numero_etudiant = '$numSql'";
 
-            $extension = $formatsAutorises[$mimeType];
-            $nouveauNom = $_SESSION['numero_etudiant'] . '_' . uniqid() . '.' . $extension;
-            $destination = $dossier . $nouveauNom;
-
-            if (move_uploaded_file($_FILES['photo']['tmp_name'], $destination)) {
-                $nomSql = mysqli_real_escape_string($bdd, $nouveauNom);
-                $query_photo = "UPDATE utilisateurs SET photo_profil = '$nomSql' WHERE numero_etudiant = '$numSql'";
-
-                if (mysqli_query($bdd, $query_photo)) {
-                    // 4. Supprimer l'ancienne image du disque si elle existait
-                    if (!empty($anciennePhoto)) {
-                        $cheminAncien = $dossier . basename($anciennePhoto);
-                        if (is_file($cheminAncien)) {
-                            unlink($cheminAncien);
-                        }
-                    }
+        if (mysqli_query($bdd, $query_photo)) {
+            if (!empty($anciennePhoto)) {
+                $cheminAncien = $dossier . basename($anciennePhoto);
+                if (is_file($cheminAncien)) {
+                    unlink($cheminAncien);
                 }
             }
         }
@@ -121,6 +137,13 @@ try {
     // Validation définitive en base
     mysqli_commit($bdd);
     mysqli_close($bdd);
+
+    $_SESSION['prenom'] = $prenomRaw;
+    $_SESSION['nom'] = $nomRaw;
+    $_SESSION['est_complet'] = $isComplet;
+    if ($nouveauNom !== null) {
+        $_SESSION['path_img'] = '/uploads/profils/' . $nouveauNom;
+    }
 
     header('Location: ./../profil.php?success=profil');
     exit;

@@ -7,7 +7,7 @@ require_once __DIR__ . "/includes/bdd.php";
 $prenomUser = $_SESSION['prenom'];
 $nomUser = $_SESSION['nom'];
 $roleUser = $_SESSION['role'];
-$img_path = $_SESSION['path_img'] ?? './../images/anonymous_user.png';
+$img_path = $_SESSION['path_img'] ?? '/images/anonymous_user.png';
 $numEtu = mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']);
 
 
@@ -69,6 +69,20 @@ if ($resUserInt) {
             outline: 2px solid #e83e8c;
             font-weight: 600;
         }
+
+        .info-box .info-control {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        @media (min-width: 576px) and (max-width: 991.98px),
+               (min-width: 1400px) {
+            .info-box .info-control {
+                width: auto;
+                min-width: 170px;
+                max-width: 220px;
+            }
+        }
     </style>
 </head>
 
@@ -82,21 +96,22 @@ if ($resUserInt) {
 
         <!-- CONTENU PRINCIPAL -->
         <main class="flex-grow-1 p-3 p-sm-4 p-lg-5">
-            <header class="d-flex justify-content-between align-items-center mb-4 pb-2">
+            <div class="container-xl">
+            <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-2">
                 <div>
                     <h1 class="h2 fw-bolder mb-1">Modifier mon profil <span class="text-pink">✏️</span></h1>
                     <p class="text-muted-custom small mb-0">Mets à jour tes informations pour les autres PolyLoveurs.</p>
                 </div>
                 <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8')   ?>"
-                    alt="Mon profil" class="avatar avatar-md">
+                    alt="Photo de profil de <?= htmlspecialchars(trim(($prenomUser ?? '') . ' ' . ($nomUser ?? '')) ?: 'mon compte', ENT_QUOTES, 'UTF-8') ?>" class="avatar avatar-md flex-shrink-0">
             </header>
 
-            <form action="./action/traitementProfil.php" method="POST" enctype="multipart/form-data" class="card profile-card border-0 rounded-4 p-4 p-md-5 mx-auto">
+            <form action="./action/traitementProfil.php" method="POST" enctype="multipart/form-data" class="card profile-card border-0 rounded-4 p-3 p-sm-4 p-md-5 mx-auto">
 
                 <!-- 1. EN-TÊTE -->
                 <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3 pb-4 border-bottom border-pink-subtle">
                     <div class="d-flex align-items-center gap-3">
-                        <img src="images/logo.png" alt="Photo de profil" height="88" class="profile-avatar rounded-circle">
+                        <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8') ?>" alt="Aperçu de la photo de profil de <?= htmlspecialchars(trim(($prenomUser ?? '') . ' ' . ($nomUser ?? '')) ?: 'mon compte', ENT_QUOTES, 'UTF-8') ?>" width="88" height="88" class="profile-avatar rounded-circle object-fit-cover flex-shrink-0">
                         <div>
                             <h2 class="h5 fw-bold text-prune mb-1">Photo de profil</h2>
                             <label for="photoInput" class="btn btn-pink-soft btn-sm rounded-pill px-3 fw-semibold" style="cursor: pointer;">
@@ -107,7 +122,7 @@ if ($resUserInt) {
                         </div>
                     </div>
 
-                    <a href="profil.php" class="btn btn-pink-soft rounded-pill px-4 py-2 fw-semibold">
+                    <a href="profil.php" class="btn btn-pink-soft rounded-pill px-4 py-2 fw-semibold align-self-stretch align-self-sm-center text-center">
                         ← Retour au profil
                     </a>
                 </div>
@@ -180,19 +195,19 @@ if ($resUserInt) {
                             <h3 class="section-label mb-3">Informations</h3>
                             <ul class="list-unstyled mb-0 d-flex flex-column gap-3 small">
 
-                                <li class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-2 border-bottom border-pink-subtle">
+                                <li class="d-flex flex-column flex-sm-row flex-lg-column flex-xxl-row justify-content-between align-items-sm-center align-items-lg-stretch align-items-xxl-center gap-2 pb-2 border-bottom border-pink-subtle">
                                     <label for="date_naissance" class="text-prune opacity-75 mb-0">🎂 Date de naissance</label>
-                                    <input type="date" id="date_naissance" name="date_naissance" class="form-control form-control-sm w-auto text-prune fw-semibold" value="<?php echo htmlspecialchars($dateNaissanceUser, ENT_QUOTES, "UTF-8"); ?>">
+                                    <input type="date" id="date_naissance" name="date_naissance" class="form-control form-control-sm info-control text-prune fw-semibold" value="<?php echo htmlspecialchars($dateNaissanceUser, ENT_QUOTES, "UTF-8"); ?>">
                                 </li>
 
-                                <li class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-2 border-bottom border-pink-subtle">
+                                <li class="d-flex flex-column flex-sm-row flex-lg-column flex-xxl-row justify-content-between align-items-sm-center align-items-lg-stretch align-items-xxl-center gap-2 pb-2 border-bottom border-pink-subtle">
                                     <label for="ville" class="text-prune opacity-75 mb-0">📍 Ville</label>
-                                    <input type="text" id="ville" name="ville" class="form-control form-control-sm w-auto text-prune fw-semibold" value="<?php echo htmlspecialchars($villeUser, ENT_QUOTES, "UTF-8"); ?>">
+                                    <input type="text" id="ville" name="ville" class="form-control form-control-sm info-control text-prune fw-semibold" value="<?php echo htmlspecialchars($villeUser, ENT_QUOTES, "UTF-8"); ?>">
                                 </li>
 
-                                <li class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-2 border-bottom border-pink-subtle">
+                                <li class="d-flex flex-column flex-sm-row flex-lg-column flex-xxl-row justify-content-between align-items-sm-center align-items-lg-stretch align-items-xxl-center gap-2 pb-2 border-bottom border-pink-subtle">
                                     <label for="ecole_id" class="text-prune opacity-75 mb-0">🎓 École</label>
-                                    <select id="ecole_id" name="ecole_id" class="form-select form-select-sm w-auto text-prune fw-semibold">
+                                    <select id="ecole_id" name="ecole_id" class="form-select form-select-sm info-control text-prune fw-semibold">
                                         <option value="">Choisir mon école</option>
                                         <?php
                                         $requete_ecole = "SELECT id, nom FROM ecoles ORDER BY nom ASC";
@@ -213,15 +228,15 @@ if ($resUserInt) {
                                     </select>
                                 </li>
 
-                                <li class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-2 border-bottom border-pink-subtle">
+                                <li class="d-flex flex-column flex-sm-row flex-lg-column flex-xxl-row justify-content-between align-items-sm-center align-items-lg-stretch align-items-xxl-center gap-2 pb-2 border-bottom border-pink-subtle">
                                     <label for="filiere" class="text-prune opacity-75 mb-0">📚 Spécialité</label>
-                                    <input type="text" id="filiere" name="filiere" class="form-control form-control-sm w-auto text-prune fw-semibold" value="<?php echo htmlspecialchars($filiereUser, ENT_QUOTES, "UTF-8"); ?>">
+                                    <input type="text" id="filiere" name="filiere" class="form-control form-control-sm info-control text-prune fw-semibold" value="<?php echo htmlspecialchars($filiereUser, ENT_QUOTES, "UTF-8"); ?>">
                                 </li>
 
-                                <li class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-2 border-bottom border-pink-subtle">
+                                <li class="d-flex flex-column flex-sm-row flex-lg-column flex-xxl-row justify-content-between align-items-sm-center align-items-lg-stretch align-items-xxl-center gap-2 pb-2 border-bottom border-pink-subtle">
                                     <label for="promo" class="text-prune opacity-75 mb-0">🎓 Promo</label>
-                                    <select id="promo" name="promo" class="form-select form-select-sm w-auto text-prune fw-semibold">
-                                        <option value="Peip" <?php echo ($promoUser === "Peip") ? "selected" : ""; ?>>Peip</option>
+                                    <select id="promo" name="promo" class="form-select form-select-sm info-control text-prune fw-semibold">
+                                        <option value="PeiP1" <?php echo ($promoUser === "PeiP1") ? "selected" : ""; ?>>PeiP1</option>
                                         <option value="PeiP2" <?php echo ($promoUser === "PeiP2") ? "selected" : ""; ?>>PeiP2</option>
                                         <option value="ET3" <?php echo ($promoUser === "ET3") ? "selected" : ""; ?>>ET3</option>
                                         <option value="ET4" <?php echo ($promoUser === "ET4") ? "selected" : ""; ?>>ET4</option>
@@ -234,21 +249,20 @@ if ($resUserInt) {
                                     </select>
                                 </li>
 
-                                <li class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pb-2 border-bottom border-pink-subtle">
+                                <li class="d-flex flex-column flex-sm-row flex-lg-column flex-xxl-row justify-content-between align-items-sm-center align-items-lg-stretch align-items-xxl-center gap-2 pb-2 border-bottom border-pink-subtle">
                                     <label for="genre" class="text-prune opacity-75 mb-0">💓 Genre</label>
-                                    <select id="genre" name="genre" class="form-select form-select-sm w-auto text-rose-vif fw-semibold">
-                                        <option value="Homme" <?php echo ($genreUser === "Homme") ? "selected" : ""; ?>>Homme</option>
-                                        <option value="Femme" <?php echo ($genreUser === "Femme") ? "selected" : ""; ?>>Femme</option>
-                                        <option value="Autre" <?php echo ($genreUser === "Autre") ? "selected" : ""; ?>>Autre</option>
+                                    <select id="genre" name="genre" class="form-select form-select-sm info-control text-rose-vif fw-semibold">
+                                        <option value="homme" <?php echo (strtolower($genreUser) === "homme") ? "selected" : ""; ?>>Homme</option>
+                                        <option value="femme" <?php echo (strtolower($genreUser) === "femme") ? "selected" : ""; ?>>Femme</option>
                                     </select>
                                 </li>
 
-                                <li class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 pt-1">
+                                <li class="d-flex flex-column flex-sm-row flex-lg-column flex-xxl-row justify-content-between align-items-sm-center align-items-lg-stretch align-items-xxl-center gap-2 pt-1">
                                     <label for="genre_recherche" class="text-prune opacity-75 mb-0">💞 Genre recherché</label>
-                                    <select id="genre_recherche" name="genre_recherche" class="form-select form-select-sm w-auto text-rose-vif fw-semibold">
-                                        <option value="Femme" <?php echo ($genreRechercheUser === "Femme") ? "selected" : ""; ?>>Femme</option>
-                                        <option value="Homme" <?php echo ($genreRechercheUser === "Homme") ? "selected" : ""; ?>>Homme</option>
-                                        <option value="Tous" <?php echo ($genreRechercheUser === "Tous") ? "selected" : ""; ?>>Tout le monde</option>
+                                    <select id="genre_recherche" name="genre_recherche" class="form-select form-select-sm info-control text-rose-vif fw-semibold">
+                                        <option value="femme" <?php echo (strtolower($genreRechercheUser) === "femme") ? "selected" : ""; ?>>Femme</option>
+                                        <option value="homme" <?php echo (strtolower($genreRechercheUser) === "homme") ? "selected" : ""; ?>>Homme</option>
+                                        <option value="tous" <?php echo (strtolower($genreRechercheUser) === "tous") ? "selected" : ""; ?>>Tout le monde</option>
                                     </select>
                                 </li>
                             </ul>
@@ -269,11 +283,12 @@ if ($resUserInt) {
                     </button>
                 </div>
             </form>
+            </div>
         </main>
 
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="js/interets.js"></script>
+    <script src="js/interet.js"></script>
 </body>
 
 </html>

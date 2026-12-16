@@ -77,7 +77,7 @@ if ($stmtEnvoyes) {
     <main class="flex-grow-1 p-3 p-sm-4 p-lg-5">
         <div class="container-xl">
 
-            <div class="card p-4 p-md-5">
+            <div class="card p-3 p-sm-4 p-md-5">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
                     <div>
                         <h1 class="h3 fw-bolder mb-1">
@@ -113,7 +113,11 @@ if ($stmtEnvoyes) {
                             $bioCible = trim((string) ($cible['bio'] ?? ''));
                             $bioAffichage = $bioCible !== '' ? htmlspecialchars($bioCible, ENT_QUOTES, 'UTF-8') : 'Aucune bio renseignée.';
 
-                            $rawPhotoCible = $cible['photo_profil'] ?? './images/anonymous_user.png';
+                            $rawPhotoCible = !empty($cible['photo_profil'])
+                                ? (preg_match('#^(https?://|/|uploads/|images/)#i', $cible['photo_profil'])
+                                    ? $cible['photo_profil']
+                                    : '/uploads/profils/' . $cible['photo_profil'])
+                                : '/images/anonymous_user.png';
                             $photoCibleUrl = htmlspecialchars($rawPhotoCible, ENT_QUOTES, 'UTF-8');
 
                             $estMatch = !empty($cible['est_match']);
@@ -122,11 +126,11 @@ if ($stmtEnvoyes) {
                                 : '';
                             ?>
                             <div class="col-md-6 col-xl-4">
-                                <article class="card text-center h-100 p-4 border" style="background-color: #FFFBFD;">
+                                <article class="card text-center h-100 p-3 p-sm-4 border" style="background-color: #FFFBFD;">
                                     <img class="avatar mx-auto mb-3 border border-4 border-white shadow-sm object-fit-cover"
                                          style="width: 100px; height: 100px;"
                                          src="<?= $photoCibleUrl ?>"
-                                         alt="<?= $prenomCible ?>">
+                                         alt="Photo de profil de <?= trim($prenomCible . ' ' . $nomCible) ?: 'ce profil' ?>">
                                     <h3 class="h5 fw-bold mb-1"><?= $titreProfil ?></h3>
                                     <p class="small text-muted-custom mb-3"><?= $sousTitre ?></p>
                                     <div class="mb-3">

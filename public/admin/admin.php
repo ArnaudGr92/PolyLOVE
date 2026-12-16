@@ -1,7 +1,7 @@
 <?php
     session_start();
     if( !isset($_SESSION['numero_etudiant']) || !isset($_SESSION['role']) || $_SESSION['role'] !== 'polyadmin') {
-        header('Location: connexion.php');
+        header('Location: ../connexion.php');
         exit;
     }
 ?>

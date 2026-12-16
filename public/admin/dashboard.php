@@ -17,16 +17,19 @@ if (!$bdd) {
 }
 mysqli_set_charset($bdd, "utf8mb4");
 
-function resolvePhotoUrl(?string $photoPath, string $fallback = '../images/anonymous_user.png'): string
+function resolvePhotoUrl(?string $photoPath, string $fallback = '/images/anonymous_user.png'): string
 {
     $photoPath = trim((string) $photoPath);
     if ($photoPath === '') {
         return $fallback;
     }
-    if (preg_match('#^(https?://|/|uploads/|images/|img/)#i', $photoPath)) {
-        return ltrim($photoPath, '/');
+    if (preg_match('#^https?://#i', $photoPath)) {
+        return $photoPath;
     }
-    return 'uploads/profil/' . $photoPath;
+    if (preg_match('#^/?(uploads|images|img)/#i', $photoPath)) {
+        return '/' . ltrim($photoPath, '/');
+    }
+    return '/uploads/profils/' . $photoPath;
 }
 
 // 1. Nombre d'étudiants inscrits
@@ -106,7 +109,7 @@ if ($resPop && $rowPop = mysqli_fetch_assoc($resPop)) {
 
 $prenomAdmin = htmlspecialchars($_SESSION['prenom'] ?? 'Admin', ENT_QUOTES, 'UTF-8');
 $nomAdmin = htmlspecialchars($_SESSION['nom'] ?? 'PolyLOVE', ENT_QUOTES, 'UTF-8');
-$photoAdminUrl = htmlspecialchars(resolvePhotoUrl($_SESSION['photo_profil'] ?? null), ENT_QUOTES, 'UTF-8');
+$photoAdminUrl = htmlspecialchars(resolvePhotoUrl($_SESSION['path_img'] ?? $_SESSION['photo_profil'] ?? null), ENT_QUOTES, 'UTF-8');
 
 if ($polypopular) {
     $nomCompletPop = trim(($polypopular['prenom'] ?? '') . ' ' . ($polypopular['nom'] ?? ''));
@@ -120,7 +123,7 @@ if ($polypopular) {
     $nomCompletPop = "Aucun Polypopular";
     $bioPolypopular = "Aucun PolyCœur reçu aujourd'hui pour le moment.";
     $nbCoeursJourPolypopular = 0;
-    $photoPolypopularUrl = "../images/anonymous_user.png";
+    $photoPolypopularUrl = "/images/anonymous_user.png";
 }
 ?>
 <!DOCTYPE html>
@@ -139,11 +142,20 @@ if ($polypopular) {
 
     <!-- BARRE LATÉRALE ADMIN -->
     <aside class="sidebar d-flex flex-column p-3 p-md-4 sticky-md-top vh-md-100">
-        <div class="mb-4 px-2">
-            <a href="index.html" class="d-inline-block">
-                <img src="../images/logo.png" alt="Logo PolyLOVE" width="160">
-            </a>
-            <small class="d-block text-muted-custom mt-1">Administration Polytech</small>
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3 mb-md-4 px-1 px-md-2">
+            <div>
+                <a href="../index.html" class="d-inline-block">
+                    <img src="../images/logo.png" alt="PolyLOVE — Retour à l'accueil" width="160" class="img-fluid" style="max-width: 160px;">
+                </a>
+                <small class="d-block text-muted-custom mt-1">Administration Polytech</small>
+            </div>
+            <div class="d-flex d-md-none align-items-center gap-2 flex-shrink-0">
+                <img src="<?= $photoAdminUrl ?>"
+                     alt="Photo de profil de <?= trim($prenomAdmin . ' ' . $nomAdmin) ?> (administrateur)" class="avatar avatar-sm object-fit-cover">
+                <a href="../action/deconnexion.php" class="btn btn-pink-soft btn-sm px-3 py-2" title="Déconnexion" aria-label="Déconnexion">
+                    ↪
+                </a>
+            </div>
         </div>
 
         <p class="text-uppercase fw-bold text-muted-custom small px-2 mb-2 d-none d-md-block" style="letter-spacing: 1px;">
@@ -164,7 +176,7 @@ if ($polypopular) {
         </p>
 
         <nav class="nav flex-row flex-md-column gap-1 overflow-x-auto flex-nowrap">
-            <a href="accueil.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
+            <a href="../accueil.php" class="nav-link d-flex align-items-center gap-2 px-3 py-2">
                 <span>🏠</span> <span>Retour à l'app</span>
             </a>
         </nav>
@@ -172,13 +184,13 @@ if ($polypopular) {
         <div class="mt-auto pt-3 border-top d-none d-md-block">
             <div class="d-flex align-items-center gap-3">
                 <img src="<?= $photoAdminUrl ?>"
-                     alt="Photo admin" class="avatar avatar-sm object-fit-cover">
+                     alt="Photo de profil de <?= trim($prenomAdmin . ' ' . $nomAdmin) ?> (administrateur)" class="avatar avatar-sm object-fit-cover">
                 <div>
                     <strong class="d-block small"><?= $prenomAdmin . ' ' . $nomAdmin ?></strong>
                     <span class="text-muted-custom" style="font-size: 11px;">Modération</span>
                 </div>
             </div>
-            <a href="../connexion.php" class="btn btn-pink-soft w-100 mt-3 py-2">
+            <a href="../action/deconnexion.php" class="btn btn-pink-soft w-100 mt-3 py-2">
                 ↪ Déconnexion
             </a>
         </div>
@@ -188,7 +200,7 @@ if ($polypopular) {
     <main class="flex-grow-1 p-3 p-sm-4 p-lg-5">
         <div class="container-xl">
 
-            <header class="d-flex justify-content-between align-items-center mb-4 pb-2">
+            <header class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2">
                 <div>
                     <h2 class="h3 fw-bolder mb-1">Dashboard</h2>
                     <p class="text-muted-custom small mb-0">Vue d'ensemble de l'activité du réseau PolyL♥VE</p>
@@ -256,14 +268,14 @@ if ($polypopular) {
                         <h3 class="h5 fw-bold mb-0">PolyPopular du jour</h3>
 
                         <!-- Conteneur rose : photo à gauche + rectangle blanc à droite -->
-                        <div class="p-3 rounded-4 d-flex align-items-center gap-3">
+                        <div class="p-2 p-sm-3 rounded-4 d-flex flex-column flex-sm-row align-items-center gap-3 text-center text-sm-start">
                             <img src="<?= $photoPolypopularUrl ?>"
-                                 alt="Photo du Polypopular"
+                                 alt="<?= $polypopular ? 'Photo de profil de ' . htmlspecialchars($nomCompletPop, ENT_QUOTES, 'UTF-8') . ' — PolyPopular du jour' : 'Aucun PolyPopular du jour' ?>"
                                  class="rounded-circle object-fit-cover flex-shrink-0"
                                  style="width: 60px; height: 60px;">
 
-                            <div class="p-3 rounded-4 border flex-grow-1" style="background-color: #FFFBFD;">
-                                <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                            <div class="p-3 rounded-4 border flex-grow-1 w-100" style="background-color: #FFFBFD;">
+                                <div class="d-flex flex-wrap justify-content-center justify-content-sm-between align-items-center gap-2 mb-1">
                                     <strong class="small"><?= htmlspecialchars($nomCompletPop, ENT_QUOTES, 'UTF-8') ?></strong>
                                     <span class="badge rounded-pill text-bg-success">Polyloveur</span>
                                 </div>

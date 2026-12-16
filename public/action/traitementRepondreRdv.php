@@ -30,16 +30,19 @@ $sql = "UPDATE rendez_vous
 
 $stmt = mysqli_prepare($bdd, $sql);
 
+$updated = false;
 if ($stmt) {
     mysqli_stmt_bind_param($stmt, 'sis', $decision, $rdvId, $numEtudiant);
-    mysqli_stmt_execute($stmt);
+    if (mysqli_stmt_execute($stmt) && mysqli_stmt_affected_rows($stmt) > 0) {
+        $updated = true;
+    }
     mysqli_stmt_close($stmt);
 }
 
 mysqli_close($bdd);
 
 // Redirection vers la page des rendez-vous
-header('Location: ../polyRdv.php');
+header('Location: ../polyRdv.php' . ($updated ? '?success=' . urlencode($decision) : ''));
 exit;
 
 ?>

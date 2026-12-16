@@ -112,7 +112,7 @@ mysqli_close($bdd);
         <main class="flex-grow-1 p-3 p-sm-4 p-lg-5">
             <div class="container-xl">
 
-                <div class="card p-4 p-md-5">
+                <div class="card p-3 p-sm-4 p-md-5">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
                         <div>
                             <h1 class="h3 fw-bolder mb-1">
@@ -128,8 +128,26 @@ mysqli_close($bdd);
                         </span>
                     </div>
 
+                    <?php if (isset($_GET['success']) && $_GET['success'] === 'rdv'): ?>
+                        <div class="alert alert-success rounded-4 small py-2 px-3 mb-4">
+                            💌 Ta proposition de rendez-vous a bien été envoyée !
+                        </div>
+                    <?php elseif (isset($_GET['error'])): ?>
+                        <div class="alert alert-danger rounded-4 small py-2 px-3 mb-4">
+                            <?php if ($_GET['error'] === 'missing_fields'): ?>
+                                Merci de renseigner la date et le lieu du rendez-vous.
+                            <?php elseif ($_GET['error'] === 'invalid_date'): ?>
+                                La date du rendez-vous doit être aujourd'hui ou dans le futur.
+                            <?php elseif ($_GET['error'] === 'already_exists'): ?>
+                                Un rendez-vous actif ou en attente existe déjà avec ce PolyMatch.
+                            <?php else: ?>
+                                Impossible d'envoyer cette proposition de rendez-vous.
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+
                     <?php if (!empty($matchs)): ?>
-                        <div class="row g-4" id="matches">
+                        <div class="row g-4 align-items-start" id="matches">
                             <?php foreach ($matchs as $m): ?>
                                 <?php
                                 $prenomMatch = htmlspecialchars($m['prenom'] ?? '', ENT_QUOTES, 'UTF-8');
@@ -160,11 +178,11 @@ mysqli_close($bdd);
                                 ?>
 
                                 <div class="col-md-6 col-xl-4">
-                                    <article class="card text-center h-100 p-4 border" style="background-color: #FFFBFD;">
+                                    <article class="card text-center p-3 p-sm-4 border" style="background-color: #FFFBFD;">
                                         <img class="avatar mx-auto mb-3 border border-4 border-white shadow-sm object-fit-cover"
                                             style="width: 100px; height: 100px;"
                                             src="<?= $photoMatch ?>"
-                                            alt="<?= $prenomMatch ?>">
+                                            alt="Photo de profil de <?= trim($prenomMatch . ' ' . $nomMatch) ?: 'ce PolyMatch' ?>">
                                         <h3 class="h5 fw-bold mb-1"><?= $titreMatch ?></h3>
                                         <p class="small text-muted-custom mb-3"><?= $sousTitre ?></p>
                                         <div class="mb-3">
@@ -175,7 +193,7 @@ mysqli_close($bdd);
                                         </div>
 
                                         <?php if ($rdvExistant !== null): ?>
-                                            <div class="mt-auto pt-2 border-top">
+                                            <div class="pt-2 border-top">
                                                 <div class="p-3 rounded-4" style="background-color: var(--bg-tint);">
                                                     <?php if ($rdvExistant['statut'] === 'accepte'): ?>
                                                         <div class="fw-semibold small" style="color: var(--pink-dark);">
@@ -199,7 +217,7 @@ mysqli_close($bdd);
                                                 </div>
                                             </div>
                                         <?php else: ?>
-                                            <form action="action/traitementRdv.php" method="post" class="mt-auto pt-2 border-top">
+                                            <form action="action/traitementRdv.php" method="post" class="pt-2 border-top">
                                                 <input type="hidden" name="invite" value="<?= $numeroMatch ?>">
                                                 <input type="hidden" name="receveur" value="<?= $numeroMatch ?>">
 

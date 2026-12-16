@@ -13,14 +13,14 @@
 <body>
 
 <div class="container min-vh-100 d-flex align-items-center justify-content-center py-4">
-    <form class="card w-100 p-4 p-sm-5"
+    <form class="card w-100 p-3 p-sm-5"
           style="max-width: 450px;" method="POST"
           action="action/traitementConnexion.php">
 
         <!-- EN-TÊTE -->
         <div class="text-center mb-4">
             <a class="d-inline-flex align-items-center justify-content-center" href="index.html">
-                <img src="images/logo.png" alt="Logo PolyLOVE" width="170">
+                <img src="images/logo.png" alt="PolyLOVE — Retour à l'accueil" width="170" class="img-fluid">
             </a>
 
             <h1 class="h2 fw-bolder mt-4 mb-1">Bienvenue ! ♥</h1>

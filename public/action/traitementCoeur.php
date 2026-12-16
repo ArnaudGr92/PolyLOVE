@@ -1,25 +1,39 @@
 <?php
-require_once __DIR__ . '/includes/verifUtilisateur.php';
+require_once __DIR__ . '/../includes/verifUtilisateur.php';
 
-//recuperer les données
-$res = (int)($_POST['choix'] ?? '');
-$cible_num = $_POST['cible'] ?? '';
+// Récupérer et valider les données
+$choixBrut = $_POST['choix'] ?? null;
+$cibleNum = trim((string) ($_POST['cible'] ?? ''));
 
-if ($res == '' || $cible_num == '') {
-    header('Location: ./accueil.php');
+if (!in_array($choixBrut, ['0', '1'], true) || $cibleNum === '' || $cibleNum === (string) $_SESSION['numero_etudiant']) {
+    header('Location: ../accueil.php');
     exit();
 }
 
-require_once __DIR__ . "./../includes/bdd.php";
+$res = (int) $choixBrut;
 
-$numSql = mysqli_real_escape_string($bdd, $_SESSION['numero_etudiant']);
+require_once __DIR__ . '/../includes/bdd.php';
 
-//Insertion de la reponse dans la table interactions
-$requete = "INSERT INTO interactions (utilisateur_source, utilisateur_cible, est_polyCoeur) VALUES ('$numSql', '$cible_num', $res)";
-//erreur
-if (!mysqli_query($bdd, $requete)) {
-    die('Erreur lors de l\'insertion dans la table interactions: ' . mysqli_error($bdd));
+$numEtudiant = (string) $_SESSION['numero_etudiant'];
+
+// Insertion sécurisée de la réponse dans la table interactions (évite les erreurs sur double-clic)
+$stmt = mysqli_prepare(
+    $bdd,
+    "INSERT IGNORE INTO interactions (utilisateur_source, utilisateur_cible, est_polyCoeur) VALUES (?, ?, ?)"
+);
+if (!$stmt) {
+    die('Erreur de préparation SQL : ' . mysqli_error($bdd));
 }
+
+mysqli_stmt_bind_param($stmt, 'ssi', $numEtudiant, $cibleNum, $res);
+
+if (!mysqli_stmt_execute($stmt)) {
+    die('Erreur lors de l\'insertion dans la table interactions : ' . mysqli_stmt_error($stmt));
+}
+
+mysqli_stmt_close($stmt);
+mysqli_close($bdd);
+
 header('Location: ../accueil.php');
 exit();
 ?>

@@ -91,7 +91,7 @@ $isPremium = (strtolower($roleUser) === 'polypremium');
         <main class="flex-grow-1 p-3 p-sm-4 p-lg-5">
             <div class="container-xl premium-shell mx-auto">
 
-                <header class="d-flex justify-content-between align-items-center mb-4 pb-2">
+                <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 pb-2">
                     <div>
                         <h1 class="h2 fw-bolder mb-1">
                             Passe à <span class="text-pink">PolyPremium</span>
@@ -100,9 +100,9 @@ $isPremium = (strtolower($roleUser) === 'polypremium');
                             Moins de limites, plus de rencontres dans le réseau Polytech.
                         </p>
                     </div>
-                    <a href="profil.php">
+                    <a href="profil.php" class="flex-shrink-0">
                         <img src="<?= htmlspecialchars($img_path, ENT_QUOTES, 'UTF-8') ?>"
-                            alt="Mon profil" class="avatar avatar-md">
+                            alt="Photo de profil de <?= htmlspecialchars(trim($prenomUser . ' ' . $nomUser) ?: 'mon compte', ENT_QUOTES, 'UTF-8') ?> — Mon profil" class="avatar avatar-md">
                     </a>
                 </header>
 
@@ -182,7 +182,7 @@ $isPremium = (strtolower($roleUser) === 'polypremium');
                                     <div class="d-flex flex-column gap-3 mb-4">
 
                                         <button type="button"
-                                            class="plan-pill is-selected d-flex justify-content-between align-items-center w-100"
+                                            class="plan-pill is-selected d-flex justify-content-between align-items-center gap-2 w-100"
                                             data-plan="mensuel"
                                             data-title="PolyPremium Mensuel"
                                             data-price="4,99 €"
@@ -192,21 +192,21 @@ $isPremium = (strtolower($roleUser) === 'polypremium');
                                                 <strong class="d-block">Mensuel</strong>
                                                 <small class="text-muted-custom">Idéal pour tester sur un mois, résiliable à tout moment.</small>
                                             </div>
-                                            <div class="text-end ms-3">
+                                            <div class="text-end ms-2 ms-sm-3 flex-shrink-0">
                                                 <span class="fw-bolder text-pink fs-5">4,99 €</span>
                                                 <small class="d-block text-muted-custom">/ mois</small>
                                             </div>
                                         </button>
 
                                         <button type="button"
-                                            class="plan-pill d-flex justify-content-between align-items-center w-100"
+                                            class="plan-pill d-flex justify-content-between align-items-center gap-2 w-100"
                                             data-plan="semestre"
                                             data-title="Pack Semestre"
                                             data-price="17,99 €"
                                             data-unit="/ 6 mois"
                                             data-meta="Économise 40 % sur le semestre">
                                             <div>
-                                                <div class="d-flex align-items-center gap-2">
+                                                <div class="d-flex flex-wrap align-items-center gap-2">
                                                     <strong>Pack Semestre</strong>
                                                     <span class="badge rounded-pill" style="background-color: var(--bg-tint, #fce7f3); color: var(--pink, #e63973);">
                                                         -40 %
@@ -214,7 +214,7 @@ $isPremium = (strtolower($roleUser) === 'polypremium');
                                                 </div>
                                                 <small class="text-muted-custom">Soit 2,99 € / mois pour toute la période académique.</small>
                                             </div>
-                                            <div class="text-end ms-3">
+                                            <div class="text-end ms-2 ms-sm-3 flex-shrink-0">
                                                 <span class="fw-bolder text-pink fs-5">17,99 €</span>
                                                 <small class="d-block text-muted-custom">/ 6 mois</small>
                                             </div>
@@ -228,7 +228,7 @@ $isPremium = (strtolower($roleUser) === 'polypremium');
                                         <span class="small text-muted-custom">
                                             Formule gratuite actuelle : 5 PolyCœurs / jour
                                         </span>
-                                        <button type="submit" class="btn btn-pink px-4 py-2 fw-semibold">
+                                        <button type="submit" class="btn btn-pink px-4 py-2 fw-semibold align-self-stretch align-self-sm-center">
                                             Activer PolyPremium ♥
                                         </button>
                                     </div>
