@@ -21,6 +21,7 @@ $statsActivite = [
     'envoyes'   => 0,
     'passes'    => 0,
 ];
+$nbPolycoeursRestants = 5;
 
 // Requête pour récupérer un profil aléatoire à découvrir
 $sqlDecouvrir = "

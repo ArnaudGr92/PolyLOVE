@@ -274,40 +274,38 @@ INSERT IGNORE INTO utilisateur_interets (utilisateur_numero, interet_id) VALUES
 
 
 -- Interactions et PolyCœurs de test
-INSERT IGNORE INTO interactions (utilisateur_source, utilisateur_cible, est_polyCoeur) VALUES
+INSERT IGNORE INTO interactions (utilisateur_source, utilisateur_cible, est_polyCoeur, created_at) VALUES
 -- 1. PolyMatchs déjà réciproques avec ton compte (12345678) -> visibles dans matchs.php
-('12345678', '20260001', 1),
-('20260001', '12345678', 1),
+('12345678', '20260001', 1, '2026-11-10 14:20:00'),
+('20260001', '12345678', 1, '2026-11-11 09:45:00'),
 
-('12345678', '20260013', 1),
-('20260013', '12345678', 1),
+('12345678', '20260013', 1, '2026-11-15 18:10:00'),
+('20260013', '12345678', 1, '2026-11-16 21:05:00'),
 
-('12345678', '20260019', 1),
-('20260019', '12345678', 1),
+('12345678', '20260019', 1, '2026-11-20 12:30:00'),
+('20260019', '12345678', 1, '2026-11-21 19:15:00'),
 
 -- 2. Elles t'ont déjà envoyé un PolyCœur -> déclenchera un match dès que tu cliques sur ♥ dans decouvrir.php
-('20260003', '12345678', 1),
-('20260015', '12345678', 1),
-('20260021', '12345678', 1),
-
+('20260003', '12345678', 1, '2026-11-25 16:40:00'),
+('20260015', '12345678', 1, '2026-11-28 20:10:00'),
+('20260021', '12345678', 1, '2026-12-01 11:05:00'),
 
 -- 4. Profil passé par toi (0) -> ne réapparaîtra pas dans decouvrir.php
-('12345678', '20260009', 0),
+('12345678', '20260009', 0, '2026-11-08 22:15:00'),
 
 -- 5. Matchs et interactions entre utilisateurs fictifs (si tu te connectes avec un compte test)
-('20260002', '20260005', 1),
-('20260005', '20260002', 1),
+('20260002', '20260005', 1, '2026-10-18 15:00:00'),
+('20260005', '20260002', 1, '2026-10-19 17:30:00'),
 
-('20260007', '20260023', 1),
-('20260023', '20260007', 1),
+('20260007', '20260023', 1, '2026-10-22 10:20:00'),
+('20260023', '20260007', 1, '2026-10-23 19:50:00'),
 
-('20260008', '20260020', 1),
-('20260020', '20260008', 1),
+('20260008', '20260020', 1, '2026-10-27 13:15:00'),
+('20260020', '20260008', 1, '2026-10-28 21:40:00'),
 
-('20260014', '20260017', 1),
-('20260004', '20260003', 1),
-('20260010', '20260011', 0);
-
+('20260014', '20260017', 1, '2026-11-02 18:05:00'),
+('20260004', '20260003', 1, '2026-11-04 09:30:00'),
+('20260010', '20260011', 0, '2026-11-05 23:10:00');
 
 
 
@@ -380,28 +378,27 @@ INSERT IGNORE INTO utilisateur_interets (utilisateur_numero, interet_id) VALUES
 
 
 -- Nouvelles interactions pour multiplier les matchs et tests
-INSERT IGNORE INTO interactions (utilisateur_source, utilisateur_cible, est_polyCoeur) VALUES
+INSERT IGNORE INTO interactions (utilisateur_source, utilisateur_cible, est_polyCoeur, created_at) VALUES
 -- 4 nouveaux PolyMatchs réciproques avec ton compte (12345678)
-('12345678', '20260025', 1),
-('20260025', '12345678', 1),
+('12345678', '20260025', 1, '2026-11-29 14:10:00'),
+('20260025', '12345678', 1, '2026-11-30 18:25:00'),
 
-('12345678', '20260026', 1),
-('20260026', '12345678', 1),
+('12345678', '20260026', 1, '2026-12-02 11:50:00'),
+('20260026', '12345678', 1, '2026-12-03 16:05:00'),
 
-('12345678', '20260027', 1),
-('20260027', '12345678', 1),
+('12345678', '20260027', 1, '2026-12-04 20:30:00'),
+('20260027', '12345678', 1, '2026-12-05 09:15:00'),
 
-('12345678', '20260028', 1),
-('20260028', '12345678', 1),
+('12345678', '20260028', 1, '2026-12-06 15:45:00'),
+('20260028', '12345678', 1, '2026-12-07 19:20:00'),
 
 -- Nouveaux PolyCœurs reçus (match immédiat au clic sur ♥ dans decouvrir.php)
-('20260029', '12345678', 1),
-('20260030', '12345678', 1),
+('20260029', '12345678', 1, '2026-12-08 17:10:00'),
+('20260030', '12345678', 1, '2026-12-09 21:00:00'),
 
 -- Interactions entre comptes secondaires
-('20260032', '20260031', 1),
-('20260031', '20260032', 1);
-
+('20260032', '20260031', 1, '2026-11-12 13:20:00'),
+('20260031', '20260032', 1, '2026-11-13 18:45:00');
 
 -- Rendez-vous de test (dates futures par rapport à décembre 2026 + 1 passé pour tester le filtre)
 INSERT INTO rendez_vous (utilisateur_proposeur, utilisateur_invite, date_rdv, lieu, message, statut) VALUES
